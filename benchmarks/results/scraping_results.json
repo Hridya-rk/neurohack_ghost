@@ -1,0 +1,1540 @@
+{
+  "summary": {
+    "attack": "Scraping",
+    "total_requests": 181,
+    "total_data_bytes": 47591,
+    "accounts_scraped": 100,
+    "transaction_pages": 80
+  },
+  "events": [
+    {
+      "event_id": "da1dd9f160014524a87aa8f52f57deea",
+      "ts": 1786124716.0828345,
+      "path": "/api/v1/accounts",
+      "status": 200,
+      "records": 127,
+      "latency_ms": 27.12,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "b8ce4b74d371406fbbc7616a8610278a",
+      "ts": 1786124716.0915303,
+      "path": "/api/v1/accounts/1000",
+      "status": 403,
+      "latency_ms": 8.64,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "c5a7c15591f44d47b0ca46a7345b6421",
+      "ts": 1786124716.1660638,
+      "path": "/api/v1/accounts/1001",
+      "status": 403,
+      "latency_ms": 10.57,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "bd8131ffb1074cc7b71532f23890ef2c",
+      "ts": 1786124716.2289696,
+      "path": "/api/v1/accounts/1002",
+      "status": 403,
+      "latency_ms": 10.86,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "57bef126fda5470ca268d16343139347",
+      "ts": 1786124716.2921672,
+      "path": "/api/v1/accounts/1003",
+      "status": 403,
+      "latency_ms": 11.45,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "25982f0604d84d84bea5012622287835",
+      "ts": 1786124716.3539171,
+      "path": "/api/v1/accounts/1004",
+      "status": 403,
+      "latency_ms": 11.39,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "1a7081b96a4a43bfb76fcb82579f88fa",
+      "ts": 1786124716.417662,
+      "path": "/api/v1/accounts/1005",
+      "status": 403,
+      "latency_ms": 11.97,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "8ad23f4cf2c34b01919c936dabdcd222",
+      "ts": 1786124716.4805527,
+      "path": "/api/v1/accounts/1006",
+      "status": 403,
+      "latency_ms": 12.37,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "d5a46da6a5f74f06bda593c410fd74df",
+      "ts": 1786124716.5574129,
+      "path": "/api/v1/accounts/1007",
+      "status": 403,
+      "latency_ms": 10.86,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "a280276cd13749ed937c7dd57bef5a6a",
+      "ts": 1786124716.6214204,
+      "path": "/api/v1/accounts/1008",
+      "status": 403,
+      "latency_ms": 11.97,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "e8aaf84f05974f47b85f69e4c6850d32",
+      "ts": 1786124716.697963,
+      "path": "/api/v1/accounts/1009",
+      "status": 403,
+      "latency_ms": 11.8,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "6ed927255e9341f9bb26b17def83edf0",
+      "ts": 1786124716.7757761,
+      "path": "/api/v1/accounts/1010",
+      "status": 403,
+      "latency_ms": 11.71,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "f04d22c5e45047bc8efad391c6f4d952",
+      "ts": 1786124716.839115,
+      "path": "/api/v1/accounts/1011",
+      "status": 403,
+      "latency_ms": 11.61,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "b314e2e9eec44f48b85298c0899c0f21",
+      "ts": 1786124716.902241,
+      "path": "/api/v1/accounts/1012",
+      "status": 403,
+      "latency_ms": 12.58,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "14b400fe0b9047a9895b5913cc2357fd",
+      "ts": 1786124716.9804182,
+      "path": "/api/v1/accounts/1013",
+      "status": 403,
+      "latency_ms": 13.07,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "4994ef93eae34d1a92b3eb48732e78ba",
+      "ts": 1786124717.0586898,
+      "path": "/api/v1/accounts/1014",
+      "status": 403,
+      "latency_ms": 13.57,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "04e185f17a494933b42fe2ebd34fb393",
+      "ts": 1786124717.1339297,
+      "path": "/api/v1/accounts/1015",
+      "status": 403,
+      "latency_ms": 11.11,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "b2869104b6684881b72cdf69655f0f69",
+      "ts": 1786124717.1984339,
+      "path": "/api/v1/accounts/1016",
+      "status": 403,
+      "latency_ms": 12.44,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "4d242f05b6014db6b2a87423feff4420",
+      "ts": 1786124717.2619035,
+      "path": "/api/v1/accounts/1017",
+      "status": 403,
+      "latency_ms": 12.86,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "84ec3f7b53f14656bf38660423343f52",
+      "ts": 1786124717.3397586,
+      "path": "/api/v1/accounts/1018",
+      "status": 403,
+      "latency_ms": 12.18,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "9493af1e7475496ebfc8d6f8302dd80f",
+      "ts": 1786124717.4014914,
+      "path": "/api/v1/accounts/1019",
+      "status": 403,
+      "latency_ms": 10.87,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "8008afbb87a74135b43594367e34668d",
+      "ts": 1786124717.467309,
+      "path": "/api/v1/accounts/1020",
+      "status": 403,
+      "latency_ms": 13.84,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "6fdbf190bfba4862b72c795d94316081",
+      "ts": 1786124717.544239,
+      "path": "/api/v1/accounts/1021",
+      "status": 403,
+      "latency_ms": 13.01,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "67fdfd2cc7f54cc3bdbec315f14eb012",
+      "ts": 1786124717.6055043,
+      "path": "/api/v1/accounts/1022",
+      "status": 403,
+      "latency_ms": 10.57,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "7f4c23b40f2b4afbab9af15cefb6b341",
+      "ts": 1786124717.6683466,
+      "path": "/api/v1/accounts/1023",
+      "status": 403,
+      "latency_ms": 10.79,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "d40fe8b02bbf40c28f3a4c6fcc44357c",
+      "ts": 1786124717.7314546,
+      "path": "/api/v1/accounts/1024",
+      "status": 403,
+      "latency_ms": 11.9,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "d41f0a2bbec7472495b570e361b302f2",
+      "ts": 1786124717.8008504,
+      "path": "/api/v1/accounts/1025",
+      "status": 403,
+      "latency_ms": 14.74,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "3ef2c24489754a2e9a2ca31d77d52d80",
+      "ts": 1786124717.8654006,
+      "path": "/api/v1/accounts/1026",
+      "status": 403,
+      "latency_ms": 12.45,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "20aaf36e62054f78902bec56bda95c7e",
+      "ts": 1786124717.9319675,
+      "path": "/api/v1/accounts/1027",
+      "status": 403,
+      "latency_ms": 12.64,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "0fa4f8e4dffd480c83336d1793495f6c",
+      "ts": 1786124717.9963217,
+      "path": "/api/v1/accounts/1028",
+      "status": 403,
+      "latency_ms": 12.52,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "76d39755df0140379b70a4bb06ce0af3",
+      "ts": 1786124718.0643,
+      "path": "/api/v1/accounts/1029",
+      "status": 403,
+      "latency_ms": 12.5,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "3fe7b1d3696447eda865ac122fc75e6f",
+      "ts": 1786124718.1342962,
+      "path": "/api/v1/accounts/1030",
+      "status": 403,
+      "latency_ms": 14.75,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "5c3a0166de1543409a768fbe69b07392",
+      "ts": 1786124718.1987333,
+      "path": "/api/v1/accounts/1031",
+      "status": 403,
+      "latency_ms": 12.77,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "89d241adce6147278a15927574d042fa",
+      "ts": 1786124718.2635968,
+      "path": "/api/v1/accounts/1032",
+      "status": 403,
+      "latency_ms": 12.52,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "21578b939e424d75add43619b09825b6",
+      "ts": 1786124718.3309717,
+      "path": "/api/v1/accounts/1033",
+      "status": 403,
+      "latency_ms": 11.53,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "b7a27c3a07994fe5a2c0920a8145bd60",
+      "ts": 1786124718.3991048,
+      "path": "/api/v1/accounts/1034",
+      "status": 403,
+      "latency_ms": 14.13,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "f22434d24dab475d98bb17e31a67abb0",
+      "ts": 1786124718.464194,
+      "path": "/api/v1/accounts/1035",
+      "status": 403,
+      "latency_ms": 13.66,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "6758ee7678994747ac4176c49db41812",
+      "ts": 1786124718.5310762,
+      "path": "/api/v1/accounts/1036",
+      "status": 403,
+      "latency_ms": 13.12,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "ff891503b99a4a849af97d770ba00337",
+      "ts": 1786124718.5973363,
+      "path": "/api/v1/accounts/1037",
+      "status": 403,
+      "latency_ms": 13.3,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "34dff9429c4346b398e96a205705a2be",
+      "ts": 1786124718.6652586,
+      "path": "/api/v1/accounts/1038",
+      "status": 403,
+      "latency_ms": 12.58,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "603502f8243648978dfb04b14b47bfca",
+      "ts": 1786124718.7315438,
+      "path": "/api/v1/accounts/1039",
+      "status": 403,
+      "latency_ms": 12.12,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "8202bf40a8f84909bb685fc6fbc77b15",
+      "ts": 1786124718.7991533,
+      "path": "/api/v1/accounts/1040",
+      "status": 403,
+      "latency_ms": 13.44,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "f753e1ee387140e9a72aaf0c40738ef2",
+      "ts": 1786124718.8661222,
+      "path": "/api/v1/accounts/1041",
+      "status": 403,
+      "latency_ms": 12.81,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "fc053c8348d34af78099e9e5b72edfb6",
+      "ts": 1786124718.9319026,
+      "path": "/api/v1/accounts/1042",
+      "status": 403,
+      "latency_ms": 12.14,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "d11c57319e9143baab9a4f33fd1517bd",
+      "ts": 1786124718.9993932,
+      "path": "/api/v1/accounts/1043",
+      "status": 403,
+      "latency_ms": 10.14,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "1cd5ba7deff44cbaacf8f8e1128f459b",
+      "ts": 1786124719.0638356,
+      "path": "/api/v1/accounts/1044",
+      "status": 403,
+      "latency_ms": 10.49,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "ba995f84c40d493ba267c3b1ce31338b",
+      "ts": 1786124719.1293552,
+      "path": "/api/v1/accounts/1045",
+      "status": 403,
+      "latency_ms": 11.16,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "6556402cb8b94f7d8ff76cfb21474d78",
+      "ts": 1786124719.1958525,
+      "path": "/api/v1/accounts/1046",
+      "status": 403,
+      "latency_ms": 12.2,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "74c4842c4ce94f119c0bbe10b793db98",
+      "ts": 1786124719.2644544,
+      "path": "/api/v1/accounts/1047",
+      "status": 403,
+      "latency_ms": 11.63,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "09a62e12c9eb402bb114b97d018192bb",
+      "ts": 1786124719.3332245,
+      "path": "/api/v1/accounts/1048",
+      "status": 403,
+      "latency_ms": 14.5,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "b434962746ff4b6088fd50f5a4deaea8",
+      "ts": 1786124719.3979475,
+      "path": "/api/v1/accounts/1049",
+      "status": 403,
+      "latency_ms": 13.28,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "ea27080384834ff79f19a867e0b32f77",
+      "ts": 1786124719.4660215,
+      "path": "/api/v1/accounts/1050",
+      "status": 403,
+      "latency_ms": 13.32,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "9b7b4f93be994f3c94ecd1534808152f",
+      "ts": 1786124719.5313678,
+      "path": "/api/v1/accounts/1051",
+      "status": 403,
+      "latency_ms": 12.76,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "05ed0dfc08a94fdab4e44d8469216595",
+      "ts": 1786124719.5982666,
+      "path": "/api/v1/accounts/1052",
+      "status": 403,
+      "latency_ms": 13.52,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "5e6aae0838fc453a962cf73440dfbfd0",
+      "ts": 1786124719.6664412,
+      "path": "/api/v1/accounts/1053",
+      "status": 403,
+      "latency_ms": 13.51,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "23bc68c5a8c44254949a777c7ecedfdf",
+      "ts": 1786124719.7440343,
+      "path": "/api/v1/accounts/1054",
+      "status": 403,
+      "latency_ms": 12.39,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "6580dc03c360467e85542761a1a42e76",
+      "ts": 1786124719.819246,
+      "path": "/api/v1/accounts/1055",
+      "status": 403,
+      "latency_ms": 9.94,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "395d7c104caa446a8ef85fee573211af",
+      "ts": 1786124719.8849902,
+      "path": "/api/v1/accounts/1056",
+      "status": 403,
+      "latency_ms": 13.96,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "8ecc713d61eb4be6b6f68a588466303e",
+      "ts": 1786124719.9612267,
+      "path": "/api/v1/accounts/1057",
+      "status": 403,
+      "latency_ms": 12.19,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "abefefa85a744c8faa790c386a2e0e9c",
+      "ts": 1786124720.0408874,
+      "path": "/api/v1/accounts/1058",
+      "status": 403,
+      "latency_ms": 13.81,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "5525a2c5a14344f99c93edaf907f8501",
+      "ts": 1786124720.1170313,
+      "path": "/api/v1/accounts/1059",
+      "status": 403,
+      "latency_ms": 10.9,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "1a6fa79740444f968fc22a912fca4f99",
+      "ts": 1786124720.1813087,
+      "path": "/api/v1/accounts/1060",
+      "status": 403,
+      "latency_ms": 12.27,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "9e7db4b86bb2475f880495f0988aef09",
+      "ts": 1786124720.244937,
+      "path": "/api/v1/accounts/1061",
+      "status": 403,
+      "latency_ms": 12.92,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "64ec610d72ee43b3a0f718c36ca62b7f",
+      "ts": 1786124720.3198104,
+      "path": "/api/v1/accounts/1062",
+      "status": 403,
+      "latency_ms": 9.77,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "ad5fdbfd6ec44ea3b81ff903915417f6",
+      "ts": 1786124720.3832705,
+      "path": "/api/v1/accounts/1063",
+      "status": 403,
+      "latency_ms": 11.06,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "be23403ecda741db9477cc6b2d3be0d0",
+      "ts": 1786124720.4491005,
+      "path": "/api/v1/accounts/1064",
+      "status": 403,
+      "latency_ms": 14.24,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "6ff4403c8c354633998a5bfd31269147",
+      "ts": 1786124720.525504,
+      "path": "/api/v1/accounts/1065",
+      "status": 403,
+      "latency_ms": 12.34,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "ba224b8dd3354f748ab81d0579d7738a",
+      "ts": 1786124720.58534,
+      "path": "/api/v1/accounts/1066",
+      "status": 403,
+      "latency_ms": 9.47,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "ffc8aaad70c2495585db66f43308566c",
+      "ts": 1786124720.6499102,
+      "path": "/api/v1/accounts/1067",
+      "status": 403,
+      "latency_ms": 12.43,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "590213a513004648918a76d7222d27cd",
+      "ts": 1786124720.7264512,
+      "path": "/api/v1/accounts/1068",
+      "status": 403,
+      "latency_ms": 11.16,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "87c9ff6438fe48f0a2ac48b68d7d545e",
+      "ts": 1786124720.7896566,
+      "path": "/api/v1/accounts/1069",
+      "status": 403,
+      "latency_ms": 12.28,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "97118658f37f4aa991cc491ba59aa390",
+      "ts": 1786124720.866829,
+      "path": "/api/v1/accounts/1070",
+      "status": 403,
+      "latency_ms": 12.37,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "66324eca73dc426bae2e5a8be3061d97",
+      "ts": 1786124720.9461193,
+      "path": "/api/v1/accounts/1071",
+      "status": 403,
+      "latency_ms": 14.24,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "a9f990f85ad6422d8c3f0a8f887f1f1b",
+      "ts": 1786124721.0220234,
+      "path": "/api/v1/accounts/1072",
+      "status": 403,
+      "latency_ms": 10.88,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "bee6b4da1dc04752bc6d70b8f4d64702",
+      "ts": 1786124721.0836148,
+      "path": "/api/v1/accounts/1073",
+      "status": 403,
+      "latency_ms": 10.95,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "aa8788af4c074998910731013aff7f3f",
+      "ts": 1786124721.1488411,
+      "path": "/api/v1/accounts/1074",
+      "status": 403,
+      "latency_ms": 12.42,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "e5bf2d066b544b799a582d8c2b7d1b9d",
+      "ts": 1786124721.2262537,
+      "path": "/api/v1/accounts/1075",
+      "status": 403,
+      "latency_ms": 12.03,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "963354ddb27d449793a564548e2e8214",
+      "ts": 1786124721.291338,
+      "path": "/api/v1/accounts/1076",
+      "status": 403,
+      "latency_ms": 14.75,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "16b7b88fded3464ba0575aaf70813dd0",
+      "ts": 1786124721.3690526,
+      "path": "/api/v1/accounts/1077",
+      "status": 403,
+      "latency_ms": 12.95,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "92bcaf206cfa47a5b532c22e3ab564db",
+      "ts": 1786124721.4484863,
+      "path": "/api/v1/accounts/1078",
+      "status": 403,
+      "latency_ms": 14.03,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "739aa2da62d84e5c88a4a809d953ad96",
+      "ts": 1786124721.5240836,
+      "path": "/api/v1/accounts/1079",
+      "status": 403,
+      "latency_ms": 10.39,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "97b74b85530744bfa32d84bb69809626",
+      "ts": 1786124721.5865023,
+      "path": "/api/v1/accounts/1080",
+      "status": 403,
+      "latency_ms": 10.7,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "914fb1e7fb964a65a32ebfca6889cee3",
+      "ts": 1786124721.6504617,
+      "path": "/api/v1/accounts/1081",
+      "status": 403,
+      "latency_ms": 11.65,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "2a1f8e98aa2345c39cae6a69ea92a745",
+      "ts": 1786124721.7113652,
+      "path": "/api/v1/accounts/1082",
+      "status": 403,
+      "latency_ms": 7.86,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "c59a7a09853e41a494bf3e48ebe0b50d",
+      "ts": 1786124721.7777212,
+      "path": "/api/v1/accounts/1083",
+      "status": 403,
+      "latency_ms": 10.12,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "2061e691a4244bf0be0703f2d301545b",
+      "ts": 1786124721.838958,
+      "path": "/api/v1/accounts/1084",
+      "status": 403,
+      "latency_ms": 10.28,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "9936bb4578274276a9f0805600a6c433",
+      "ts": 1786124721.9099915,
+      "path": "/api/v1/accounts/1085",
+      "status": 403,
+      "latency_ms": 11.83,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "9a9b4fde4670478b97c324a19b7fcad2",
+      "ts": 1786124721.9820385,
+      "path": "/api/v1/accounts/1086",
+      "status": 403,
+      "latency_ms": 12.63,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "5bfc3a71c33542f78c9337350cef96ef",
+      "ts": 1786124722.042603,
+      "path": "/api/v1/accounts/1087",
+      "status": 403,
+      "latency_ms": 9.83,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "784b11fe22614c43b5ec8ac58584a583",
+      "ts": 1786124722.1060452,
+      "path": "/api/v1/accounts/1088",
+      "status": 403,
+      "latency_ms": 9.56,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "6b39487644df47c893174b28fb2c36f4",
+      "ts": 1786124722.179192,
+      "path": "/api/v1/accounts/1089",
+      "status": 403,
+      "latency_ms": 12.43,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "85b369f64fca4d929c8130bc43bc809c",
+      "ts": 1786124722.2463593,
+      "path": "/api/v1/accounts/1090",
+      "status": 403,
+      "latency_ms": 10.6,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "f7dbe68795184b0781d0a27a56e54c88",
+      "ts": 1786124722.3106759,
+      "path": "/api/v1/accounts/1091",
+      "status": 403,
+      "latency_ms": 11.09,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "1a4737e642c04db0bb3e0927dc00eae9",
+      "ts": 1786124722.3715682,
+      "path": "/api/v1/accounts/1092",
+      "status": 403,
+      "latency_ms": 8.64,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "060afaf2018b4ce19b3edcd654d04246",
+      "ts": 1786124722.4462464,
+      "path": "/api/v1/accounts/1093",
+      "status": 403,
+      "latency_ms": 11.95,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "ef0a4b906ff24919a8b579d9cd4ac0fe",
+      "ts": 1786124722.5092933,
+      "path": "/api/v1/accounts/1094",
+      "status": 403,
+      "latency_ms": 11.67,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "b9e1e8e340184c318766de2eb50afb33",
+      "ts": 1786124722.5813577,
+      "path": "/api/v1/accounts/1095",
+      "status": 403,
+      "latency_ms": 11.91,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "650011ac7a6b4eac8e66725b108e2dd2",
+      "ts": 1786124722.6467943,
+      "path": "/api/v1/accounts/1096",
+      "status": 403,
+      "latency_ms": 14.18,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "959e5d1cd36845fc8c7fd747c5569e3d",
+      "ts": 1786124722.7141206,
+      "path": "/api/v1/accounts/1097",
+      "status": 403,
+      "latency_ms": 11.3,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "ed1c6f815a6445c996b8b7b6926e6f3f",
+      "ts": 1786124722.7815545,
+      "path": "/api/v1/accounts/1098",
+      "status": 403,
+      "latency_ms": 14.6,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "2b414d2a4197437a95f27bee132f8987",
+      "ts": 1786124722.8501527,
+      "path": "/api/v1/accounts/1099",
+      "status": 403,
+      "latency_ms": 11.51,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "944d83b4680b43c4afe3632a9fe64289",
+      "ts": 1786124722.9150298,
+      "path": "/api/v1/accounts/1000/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 14.14,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "bc55b401367d4ff693b2697a478ba304",
+      "ts": 1786124722.9925122,
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.96,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "9557ee64feaf446593219270683b6250",
+      "ts": 1786124723.0646932,
+      "path": "/api/v1/accounts/1002/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.23,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "482d291817b3426fa3c37f4fb2d2f4fc",
+      "ts": 1786124723.127765,
+      "path": "/api/v1/accounts/1003/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.19,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "4e2eca4197ad47c69ad7926fc00e0516",
+      "ts": 1786124723.1983364,
+      "path": "/api/v1/accounts/1004/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.58,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "13d749d38a5c4ac28d25ef70c365e7ed",
+      "ts": 1786124723.2611444,
+      "path": "/api/v1/accounts/1005/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.84,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "99699ff75106471cac637492c1983f6a",
+      "ts": 1786124723.330363,
+      "path": "/api/v1/accounts/1006/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.37,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "70fa62f921e34999bc915cba9dcf6d15",
+      "ts": 1786124723.3963954,
+      "path": "/api/v1/accounts/1007/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.2,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "efc1e709c888491cb0bb9d93b311272f",
+      "ts": 1786124723.457669,
+      "path": "/api/v1/accounts/1008/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.02,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "56b9397d32a945c1bb821a30a2be49e2",
+      "ts": 1786124723.5315485,
+      "path": "/api/v1/accounts/1009/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.83,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "d8d8704f8b5f4492963f4ee81e73ac1f",
+      "ts": 1786124723.610409,
+      "path": "/api/v1/accounts/1010/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.86,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "7ebe8d29860140e4a7a80eea35477c57",
+      "ts": 1786124723.6821806,
+      "path": "/api/v1/accounts/1011/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.19,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "4e9f2731c33f4ffb8d8e154a1976e6db",
+      "ts": 1786124723.7611632,
+      "path": "/api/v1/accounts/1012/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 14.0,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "8e62165cc547449a9ff95ce5300932e3",
+      "ts": 1786124723.835023,
+      "path": "/api/v1/accounts/1013/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 9.37,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "46e82e9a17af4925b85914a8848234d0",
+      "ts": 1786124723.8996766,
+      "path": "/api/v1/accounts/1014/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.34,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "138b9464849a405ca4324075a68939a4",
+      "ts": 1786124723.9739742,
+      "path": "/api/v1/accounts/1015/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.03,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "07d1a7a654dd4f069730b4a3b8c8764a",
+      "ts": 1786124724.043555,
+      "path": "/api/v1/accounts/1016/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 16.47,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "f99792d3bdc446f6b1a0fc41c37770ac",
+      "ts": 1786124724.115797,
+      "path": "/api/v1/accounts/1017/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.46,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "1ac47529c3b44486902fe030be64984e",
+      "ts": 1786124724.179805,
+      "path": "/api/v1/accounts/1018/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.61,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "906b664136a84d87bca54a5803ef0e4b",
+      "ts": 1786124724.2571335,
+      "path": "/api/v1/accounts/1019/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.2,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "7b7b471868a0462f93a48a3a16438162",
+      "ts": 1786124724.3331747,
+      "path": "/api/v1/accounts/1020/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.34,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "1f5bea5d689e4bb7b5715c6d8f6f9967",
+      "ts": 1786124724.3968804,
+      "path": "/api/v1/accounts/1021/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.79,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "1a706b91d865414da2ee04898e03843a",
+      "ts": 1786124724.4763055,
+      "path": "/api/v1/accounts/1022/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.98,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "fb4c29c0373c4b5ba5f73941fc81ea46",
+      "ts": 1786124724.5388863,
+      "path": "/api/v1/accounts/1023/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.23,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "b0c2a2077db94a1e945c15fb59b8648f",
+      "ts": 1786124724.6041298,
+      "path": "/api/v1/accounts/1024/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.42,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "7bae014a9caf42ccba3ffac35bede677",
+      "ts": 1786124724.6799245,
+      "path": "/api/v1/accounts/1025/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.06,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "02e266eb486347f6923a27763544d01f",
+      "ts": 1786124724.7575927,
+      "path": "/api/v1/accounts/1026/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.22,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "4331de2659ac478cbeddb9882f310959",
+      "ts": 1786124724.8225052,
+      "path": "/api/v1/accounts/1027/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 14.48,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "3ab0b4f6444d4b579ec5ada57b70bcf7",
+      "ts": 1786124724.8981445,
+      "path": "/api/v1/accounts/1028/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.05,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "c122429fdfd242b188c52a43c57fb394",
+      "ts": 1786124724.9622471,
+      "path": "/api/v1/accounts/1029/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.51,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "77b539bc207346a88012663ae01a845c",
+      "ts": 1786124725.0368063,
+      "path": "/api/v1/accounts/1030/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.27,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "b2939044c1b74594887460b1440496e9",
+      "ts": 1786124725.0999997,
+      "path": "/api/v1/accounts/1031/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.42,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "3651f4aaeb1d4c2fbac2826f1a4052b2",
+      "ts": 1786124725.163354,
+      "path": "/api/v1/accounts/1032/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.97,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "0632348586f24822bff2d5979b7619ec",
+      "ts": 1786124725.2275767,
+      "path": "/api/v1/accounts/1033/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.27,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "eea7311aa9784f4ab73c8e18c0269ac8",
+      "ts": 1786124725.302727,
+      "path": "/api/v1/accounts/1034/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.84,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "02df41fbc15347d6a9ca4de7ce0362f5",
+      "ts": 1786124725.365569,
+      "path": "/api/v1/accounts/1035/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.83,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "28bb7f17456342fd8851e49d496b18da",
+      "ts": 1786124725.4424424,
+      "path": "/api/v1/accounts/1036/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.94,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "6487a25111b24a6884668a25224ef0e2",
+      "ts": 1786124725.5034237,
+      "path": "/api/v1/accounts/1037/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.37,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "3830b97848bb49ea939d27d284c2fcd6",
+      "ts": 1786124725.5671039,
+      "path": "/api/v1/accounts/1038/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.58,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "c73505aa237346f7a8a3c58b8b39f598",
+      "ts": 1786124725.6335769,
+      "path": "/api/v1/accounts/1039/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.82,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "7170322e7344476cbfe88f5502378413",
+      "ts": 1786124725.7127857,
+      "path": "/api/v1/accounts/1040/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 15.7,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "6127480e35b4476e97575e6432e85b09",
+      "ts": 1786124725.7848577,
+      "path": "/api/v1/accounts/1041/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 8.74,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "607c0fec6331424cb96533eda37f5a98",
+      "ts": 1786124725.8495436,
+      "path": "/api/v1/accounts/1042/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.07,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "65b8efa91346492fbb24d1f9fbaedb1a",
+      "ts": 1786124725.9145982,
+      "path": "/api/v1/accounts/1043/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.01,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "4f3acbda33d94d27b529d53dea68e353",
+      "ts": 1786124725.990837,
+      "path": "/api/v1/accounts/1044/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.09,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "a966c0351c924e4b86e2b1572ae13db6",
+      "ts": 1786124726.0562594,
+      "path": "/api/v1/accounts/1045/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 14.67,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "6677ba07d6394ce09885950e7d72facf",
+      "ts": 1786124726.1330335,
+      "path": "/api/v1/accounts/1046/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 14.63,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "55242e87aae74673b5e992fc1cc053af",
+      "ts": 1786124726.2097151,
+      "path": "/api/v1/accounts/1047/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.31,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "31192f2a75fa46808e9122d22030d4d3",
+      "ts": 1786124726.2902327,
+      "path": "/api/v1/accounts/1048/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 15.73,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "0baae29764284b94897d08442f79c490",
+      "ts": 1786124726.3670287,
+      "path": "/api/v1/accounts/1049/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 14.1,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "0b26806a96054bd9ad44664f25d332fc",
+      "ts": 1786124726.445862,
+      "path": "/api/v1/accounts/1050/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 14.37,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "8994f6aa59194440806c6c33bdee1c34",
+      "ts": 1786124726.5198162,
+      "path": "/api/v1/accounts/1051/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.55,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "17bf64812f6f40a0ae15f4f3baebd48c",
+      "ts": 1786124726.5957565,
+      "path": "/api/v1/accounts/1052/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.88,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "8599744b2faa4cc6bd34c75c2a11a145",
+      "ts": 1786124726.6547847,
+      "path": "/api/v1/accounts/1053/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 8.57,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "413f12b8ffe742588fb797c95e229675",
+      "ts": 1786124726.7184193,
+      "path": "/api/v1/accounts/1054/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 9.55,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "f2c85fc89bd74999bd21dae00bb21410",
+      "ts": 1786124726.7813663,
+      "path": "/api/v1/accounts/1055/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.33,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "d871b8e5e5ab448aa51d9a9f819d56a8",
+      "ts": 1786124726.845288,
+      "path": "/api/v1/accounts/1056/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.6,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "f9e290ec500a4b0f86384289d035e371",
+      "ts": 1786124726.9071474,
+      "path": "/api/v1/accounts/1057/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 9.32,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "50c7721710ab4228846054d4387ada51",
+      "ts": 1786124726.970591,
+      "path": "/api/v1/accounts/1058/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 9.58,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "d8dfd22f5bba44c6bd2f430fd3834571",
+      "ts": 1786124727.0326734,
+      "path": "/api/v1/accounts/1059/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 8.73,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "1c8516b69b194a3cbcebf02a1ee33e98",
+      "ts": 1786124727.0967605,
+      "path": "/api/v1/accounts/1060/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.72,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "dedc57fa29e74f8fb912ae80ce1475ec",
+      "ts": 1786124727.1625159,
+      "path": "/api/v1/accounts/1061/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.67,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "31ac122383044041b40527cc978f7bc8",
+      "ts": 1786124727.223639,
+      "path": "/api/v1/accounts/1062/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.93,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "bdd22b946ecb405f8eb3d15429cc0281",
+      "ts": 1786124727.2843766,
+      "path": "/api/v1/accounts/1063/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 8.23,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "2d5105417fb0444f8e13c0d4f68d5a52",
+      "ts": 1786124727.3478703,
+      "path": "/api/v1/accounts/1064/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 9.51,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "1c985d98805545f4824734ae18fb48a0",
+      "ts": 1786124727.4118104,
+      "path": "/api/v1/accounts/1065/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.78,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "d363225329b24759b4a2890d3046639e",
+      "ts": 1786124727.4756875,
+      "path": "/api/v1/accounts/1066/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.94,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "cbc37aadc8114dccaae615e5edb6ec61",
+      "ts": 1786124727.5348725,
+      "path": "/api/v1/accounts/1067/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 8.74,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "2b06d2d2a915494296b1bc15f9093cda",
+      "ts": 1786124727.5988984,
+      "path": "/api/v1/accounts/1068/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 9.39,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "0ed5e79bae5f4e87bf32194267986328",
+      "ts": 1786124727.662428,
+      "path": "/api/v1/accounts/1069/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.0,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "b4883cea330b4012bbd5ff77045da463",
+      "ts": 1786124727.7294147,
+      "path": "/api/v1/accounts/1070/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 10.37,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "e1304e3ce22248a2b7c6131fc32133e0",
+      "ts": 1786124727.7961733,
+      "path": "/api/v1/accounts/1071/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.89,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "baafb5c47aae4338a1917c2a709a66b4",
+      "ts": 1786124727.867092,
+      "path": "/api/v1/accounts/1072/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 14.26,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "973a1b80acee467f946afa95fb0a5e37",
+      "ts": 1786124727.935811,
+      "path": "/api/v1/accounts/1073/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.91,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "08e8673a4f8c43d2a981d28baab6acfa",
+      "ts": 1786124727.9993482,
+      "path": "/api/v1/accounts/1074/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.13,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "71304b384fd5459c9b003a23d52454ee",
+      "ts": 1786124728.0650294,
+      "path": "/api/v1/accounts/1075/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.49,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "30bc2b2186fe48dc8de1e71aa961ffeb",
+      "ts": 1786124728.1291645,
+      "path": "/api/v1/accounts/1076/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 13.7,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "8bad50c476164970b980244522d0c189",
+      "ts": 1786124728.1908545,
+      "path": "/api/v1/accounts/1077/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 11.37,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "e5bb47c4cda94243b0ab46d846739e8a",
+      "ts": 1786124728.2654605,
+      "path": "/api/v1/accounts/1078/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.87,
+      "label": "SCRAPING"
+    },
+    {
+      "event_id": "2e9eeac669044eaead0fcf1eab065d88",
+      "ts": 1786124728.3289216,
+      "path": "/api/v1/accounts/1079/transactions",
+      "status": 403,
+      "records": 0,
+      "latency_ms": 12.91,
+      "label": "SCRAPING"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import asyncio
 import time
 import random
 import uuid
@@ -33,7 +34,7 @@ payments = {}
 
 def generate_data():
     global users, accounts, transactions, cards, payments
-    
+
     # Generate Users
     for i in range(1, 61):
         uid = f"user_{i:03d}"
@@ -46,82 +47,82 @@ def generate_data():
         else:
             roles = ["admin"]
             tenant = "tenant_a"
-            
+
         users[uid] = {
             "id": uid,
             "username": uid,
             "email": f"{uid}@demo.neobank.com",
             "roles": roles,
             "tenant": tenant,
-            "created_at": (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=random.randint(100, 365))).isoformat(),
-            "last_login": (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=random.randint(0, 10))).isoformat()
+            "created_at": (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=_rng.randint(100, 365))).isoformat(),
+            "last_login": (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=_rng.randint(0, 10))).isoformat()
         }
-    
+
     # Generate Accounts
     account_id_counter = 1000
     for uid, udata in users.items():
         if "customer" in udata["roles"]:
-            num_accounts = random.randint(1, 5)
+            num_accounts = _rng.randint(1, 5)
             for _ in range(num_accounts):
                 aid = str(account_id_counter)
                 accounts[aid] = {
                     "id": aid,
                     "user_id": uid,
                     "tenant": udata["tenant"],
-                    "type": random.choice(["checking", "savings"]),
-                    "balance": round(random.uniform(100.0, 50000.0), 2),
+                    "type": _rng.choice(["checking", "savings"]),
+                    "balance": round(_rng.uniform(100.0, 50000.0), 2),
                     "currency": "USD",
-                    "created_at": (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=random.randint(90, 365))).isoformat()
+                    "created_at": (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=_rng.randint(90, 365))).isoformat()
                 }
                 account_id_counter += 1
                 transactions[aid] = []
                 if account_id_counter >= 1200:
                     break
-                    
+
     # Generate Transactions
     merchants = ["Amazon", "Walmart", "Target", "Starbucks", "Uber", "Netflix", "Spotify", "Steam", "Apple", "Google"]
     tx_id_counter = 100000
     for aid, adata in accounts.items():
-        num_tx = random.randint(10, 50)
+        num_tx = _rng.randint(10, 50)
         bal = adata["balance"]
         for _ in range(num_tx):
-            tx_type = random.choice(["debit", "credit"])
-            amt = round(random.uniform(5.0, 1000.0), 2)
+            tx_type = _rng.choice(["debit", "credit"])
+            amt = round(_rng.uniform(5.0, 1000.0), 2)
             if tx_type == "debit":
                 bal -= amt
             else:
                 bal += amt
-                
+
             tx = {
                 "id": str(tx_id_counter),
                 "account_id": aid,
                 "type": tx_type,
                 "amount": amt,
                 "currency": "USD",
-                "description": f"POS Transaction - {random.choice(merchants)}",
-                "timestamp": (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=random.randint(1, 90))).isoformat(),
+                "description": f"POS Transaction - {_rng.choice(merchants)}",
+                "timestamp": (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=_rng.randint(1, 90))).isoformat(),
                 "balance_after": round(bal, 2),
-                "merchant": random.choice(merchants)
+                "merchant": _rng.choice(merchants)
             }
             transactions[aid].append(tx)
             tx_id_counter += 1
-            
+
         transactions[aid].sort(key=lambda x: x["timestamp"], reverse=True)
         adata["balance"] = round(bal, 2)
-        
+
     # Generate Cards
     card_id_counter = 5000
     for aid, adata in accounts.items():
-        num_cards = random.randint(0, 2)
+        num_cards = _rng.randint(0, 2)
         for _ in range(num_cards):
             cid = str(card_id_counter)
             cards[cid] = {
                 "id": cid,
                 "account_id": aid,
-                "card_number": f"****{random.randint(1000, 9999)}",
-                "type": random.choice(["debit", "credit"]),
-                "expiry": f"{random.randint(1, 12):02d}/{random.randint(25, 30)}",
-                "status": random.choice(["active", "active", "active", "frozen"])
+                "card_number": f"****{_rng.randint(1000, 9999)}",
+                "type": _rng.choice(["debit", "credit"]),
+                "expiry": f"{_rng.randint(1, 12):02d}/{_rng.randint(25, 30)}",
+                "status": _rng.choice(["active", "active", "active", "frozen"])
             }
             card_id_counter += 1
 
@@ -131,7 +132,7 @@ generate_data()
 @app.middleware("http")
 async def add_artificial_latency(request: Request, call_next):
     # sleep between 2ms to 15ms
-    time.sleep(_rng.uniform(0.002, 0.015))
+    await asyncio.sleep(_rng.uniform(0.002, 0.015))
     response = await call_next(request)
     return response
 

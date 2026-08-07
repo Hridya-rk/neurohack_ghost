@@ -2,69 +2,116 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Hackathon_MVP-success" alt="Status Badge"/>
-  <img src="https://img.shields.io/badge/Latency-<5ms-blue" alt="Latency Badge"/>
-  <img src="https://img.shields.io/badge/OWASP-API_Top_10_Ready-orange" alt="OWASP Badge"/>
+  <img src="https://img.shields.io/badge/p99_latency-2.57ms-blue" alt="Latency Badge"/>
+  <img src="https://img.shields.io/badge/Recall-100%25_at_0.25%25_FPR-orange" alt="Accuracy Badge"/>
 </p>
 
 > Never trust a valid token. Continuously verify the behaviour behind it.
 
+**Live demo:** _[placeholder — deployed dashboard URL]_
+**Demo video:** _[placeholder]_
+**Docs:** [Architecture](docs/ARCHITECTURE.md) · [Threat Model](docs/THREAT_MODEL.md) · [Benchmark Report](docs/BENCHMARK_REPORT.md)
+
 ## 🚨 The Problem
 
-Broken Object Level Authorization (BOLA) is the #1 OWASP API threat, responsible for massive data breaches worldwide. Traditional Web Application Firewalls (WAFs) are blind to BOLA. They look for malicious signatures like SQL injection strings, but a BOLA attack uses perfectly valid tokens and normal-looking API requests. To a WAF, an attacker stealing millions of records looks exactly like a power user.
+Broken Object Level Authorization (BOLA) is the #1 OWASP API threat, responsible for massive data breaches worldwide. Traditional Web Application Firewalls (WAFs) are blind to BOLA. They look for malicious signatures like SQL injection strings, but a BOLA attack uses a perfectly valid token and a normal-looking API request. To a WAF, an attacker stealing millions of records looks exactly like a power user.
 
 ## 🛡️ The Solution
 
-SENTRA is a next-generation API security gateway powered by **behavioral identity profiling**. Instead of matching static signatures, SENTRA sits in front of your APIs, maps every request to an identity, and builds a real-time behavioral graph. By analyzing resource access patterns, sequence anomalies, and data volume, SENTRA blocks logical flaws like BOLA and BFLA instantly, without relying on regex.
+SENTRA is an API security gateway powered by **behavioral identity profiling**. Instead of matching static signatures, SENTRA sits in front of your API, maps every request to an identity, and builds a real-time behavioral graph — who owns what, who calls which endpoints, how fast, in what order. By analyzing resource ownership, sequence, and access patterns, SENTRA catches logical flaws like BOLA and BFLA that have valid syntax and a valid token, without a single regex.
 
 ## 🚀 Quick Start
 
+Requires Python 3.11+ and Node 18+.
+
 ```bash
-docker-compose up -d
-open http://localhost:5173
+# 1. Install Python dependencies (gateway + engine + mock API + benchmarks)
+pip install -r requirements.txt
+
+# 2. Generate fixture data (benign + attack traffic, deterministic seed=42)
+python -m simulator.generate_fixtures
+
+# 3. Start the mock target API (a deliberately vulnerable NeoBank API)
+uvicorn mock_api.main:app --port 9000 &
+
+# 4. Start the SENTRA gateway (trains on fixtures/benign_events.jsonl at boot)
+uvicorn gateway.gateway:app --port 8080 &
+
+# 5. Start the dashboard in live mode
+cd dashboard && npm install && npm run dev
+
+# 6. Try the hero attack — a legitimate customer enumerating other customers' accounts
+python -m simulator.run --scenario bola --target http://localhost:8080 --rate 3 --duration 60
 ```
+
+Open http://localhost:5173 and watch the Live Traffic / Incidents views while the attack runs.
 
 ## 🏗️ Architecture
 
 ```mermaid
 graph TD
     Client -->|API Requests| Gateway[SENTRA Gateway :8080]
-    Gateway -->|Pre/Post Flight| Engine[Security Engine in-process]
-    Gateway -->|Proxied Requests| MockAPI[Mock API :9000]
-    Engine -->|Events/Alerts| Redis[(Redis :6379)]
-    Redis -->|State Sync & PubSub| Dashboard[Dashboard :5173]
+    Gateway -->|Pre-flight score| Engine[Detection Engine — in-process]
+    Engine -->|Verdict| Gateway
+    Gateway -->|Proxy if ALLOW/MONITOR| MockAPI[Target API :9000]
+    Gateway -->|Post-flight observe, background task| Engine
+    Gateway -->|WebSocket: event/stats/incident frames| Dashboard[Dashboard :5173]
+    Dashboard -->|REST: stats/events/incidents/graph| Gateway
 ```
 
-## ⚔️ WAF vs SENTRA
+The engine and gateway are a single process with in-memory state — no external datastore
+in this build. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full request
+lifecycle, per-stage timings, and known scaling limits of this design.
 
-| Threat Category | Traditional WAF | SENTRA |
-| :--- | :---: | :---: |
-| SQLi / XSS | ✅ Detected | ➖ (Use a WAF for this) |
-| BOLA / IDOR | ❌ Missed (0%) | ✅ 95%+ Detected |
-| BFLA (Privilege Esc.) | ❌ Missed | ✅ Detected |
-| Logical Scraping | ❌ Missed | ✅ Detected |
+## ⚔️ WAF vs SENTRA — measured, not estimated
 
-## 📊 Benchmark Highlights
+Real 41-regex signature WAF vs the real SENTRA engine, same 1,500-attack / 8,550-benign
+dataset. Full methodology in [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md).
 
-- **p99 decision latency:** < 5ms
-- **BOLA detection:** 95%+ recall, < 1% FPR
-- **Throughput:** > 5000 req/s per instance
+| Attack Class | Signature WAF | SENTRA |
+|---|---|---|
+| BOLA (Broken Object Level Auth) | 0 / 400 (0%) | 400 / 400 (100%) |
+| BFLA (Broken Function Level Auth) | 0 / 100 (0%) | 100 / 100 (100%) |
+| Credential Abuse | 0 / 200 (0%) | 200 / 200 (100%) |
+| Mass Assignment | 0 / 50 (0%) | 50 / 50 (100%) |
+| Excessive Data Exposure | 0 / 150 (0%) | 150 / 150 (100%) |
+| Scraping / Enumeration / Rate Abuse / Sequence Anomaly / Token Anomaly | 0 / 500 (0%) | 500 / 500 (100%) |
+| **TOTAL** | **0 / 1500 (0%)** | **1500 / 1500 (100%)** |
+| False positives (benign flagged) | 0 / 8550 | 21 / 8550 (0.25%) |
+
+The signature WAF can't see any of this — every attack above uses a syntactically valid
+request and a valid token. There's nothing for a regex to match.
+
+## 📊 Benchmark Highlights — all measured (see [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md))
+
+- **p99 decision latency:** 2.57 ms (in-process, warmed up, N=50,000)
+- **Detection:** 100% recall at 0.25% false-positive rate (N=10,050)
+- **Throughput:** ~700 req/s single-threaded, in-process. *(End-to-end gateway
+  throughput was also measured but has a confirmed measurement confound in this dev
+  environment — see the report before quoting a gateway-level number.)*
 
 ## 📂 Project Structure
 
 ```
 .
-├── benchmarks/      # Performance and security test suites
-├── dashboard/       # React/Vite real-time UI
-├── docs/            # Architecture and threat models
-├── engine/          # Core security analysis algorithms
-├── gateway/         # High-performance API proxy
-└── simulator/       # Attack simulators and mock APIs
+├── benchmarks/      # Latency, accuracy, and WAF-baseline benchmark suites
+├── contracts/       # Frozen shared schemas (ApiEvent, Verdict, Incident)
+├── dashboard/        # React/Vite real-time UI (mock / live / replay modes)
+├── docs/             # Architecture, threat model, benchmark report
+├── engine/           # Detection engine: BOLA, BFLA, sequence, anomaly, exposure,
+│                      #   mass-assignment, credential-abuse detectors + risk fusion
+├── fixtures/         # Deterministic synthetic benign + attack event data (seed=42)
+├── gateway/          # FastAPI reverse-proxy gateway (auth, policy, proxy, WS)
+├── mock_api/         # Deliberately vulnerable target API (NeoBank)
+└── simulator/        # Attack simulators + benign traffic / fixture generator
 ```
 
 ## 🎬 Demo
 
-See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for a step-by-step guide on demonstrating SENTRA's capabilities.
+See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for a step-by-step guide, or open the
+dashboard in replay mode (the deployed build defaults to this — no backend required)
+to watch a real recorded attack session play out.
 
 ## 👥 Team
 
-Built at NeuroHack in 14 hours.
+Built at NeuroHack.

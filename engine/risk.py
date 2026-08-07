@@ -6,7 +6,9 @@ from contracts.schemas import RISK_BANDS, Decision, Reason, Verdict
 OWASP_MAP = {
     "BOLA": "API1",
     "TOKEN_ANOMALY": "API2",
+    "CREDENTIAL_ABUSE": "API2",
     "EXCESSIVE_DATA_EXPOSURE": "API3",
+    "MASS_ASSIGNMENT": "API3",
     "RATE_ABUSE": "API4",
     "BFLA": "API5",
     "SCRAPING": "API6",
@@ -18,8 +20,10 @@ MITRE_MAP = {
     "BOLA": ["T1190", "T1213"],
     "BFLA": ["T1078"],
     "EXCESSIVE_DATA_EXPOSURE": ["T1213"],
+    "MASS_ASSIGNMENT": ["T1548"],
     "RATE_ABUSE": ["T1499"],
     "TOKEN_ANOMALY": ["T1552"],
+    "CREDENTIAL_ABUSE": ["T1110"],
     "SCRAPING": ["T1213"],
     "ENUMERATION": ["T1110"],
 }
@@ -27,13 +31,20 @@ MITRE_MAP = {
 class RiskEngine:
     def __init__(self, config: Optional[dict] = None) -> None:
         self.config = config or {}
-        # Detector weights
+        # Detector weights. bola/bfla stay dominant (the two hero detectors); sequence,
+        # anomaly, and rate gave up proportional share to make room for the three
+        # detectors that used to be unwired or missing entirely (exposure, mass_assignment,
+        # credential_abuse), each of which also gets a floor rule below like bola/bfla
+        # so its weight isn't diluted away when it fires with high confidence.
         self.weights = self.config.get("weights", {
-            "bola": 0.35,
-            "bfla": 0.25,
-            "sequence": 0.15,
-            "anomaly": 0.15,
-            "rate": 0.10
+            "bola": 0.30,
+            "bfla": 0.22,
+            "sequence": 0.10,
+            "anomaly": 0.08,
+            "rate": 0.06,
+            "exposure": 0.08,
+            "mass_assignment": 0.08,
+            "credential_abuse": 0.08,
         })
 
     def generate_explanation(self, event: dict, top_reason: Reason, risk_score: float) -> str:
@@ -72,6 +83,12 @@ class RiskEngine:
             explanation = f"User {sub} exceeded normal request rate boundaries on endpoint {route}."
         elif det == "anomaly":
             explanation = f"Request features from {sub} show significant statistical variance vs baseline behaviour profile."
+        elif det == "exposure":
+            explanation = f"Response from {route} carried an abnormally large volume of data relative to its baseline, consistent with data exfiltration."
+        elif det == "mass_assignment":
+            explanation = f"User {sub} submitted a write request to {route} containing client-controlled privileged field(s) it should not be able to set."
+        elif det == "credential_abuse":
+            explanation = f"Repeated high-failure-rate login attempts detected from this client, consistent with credential stuffing."
         else:
             explanation = f"Risk score elevated to {risk_score:.2f} due to anomalous behaviors: {detail}."
 
@@ -109,6 +126,12 @@ class RiskEngine:
             risk_score = max(risk_score, scores["bola"]["score"])
         if scores.get("bfla", {}).get("score", 0.0) >= 0.80:
             risk_score = max(risk_score, scores["bfla"]["score"])
+        if scores.get("mass_assignment", {}).get("score", 0.0) >= 0.80:
+            risk_score = max(risk_score, scores["mass_assignment"]["score"])
+        if scores.get("credential_abuse", {}).get("score", 0.0) >= 0.80:
+            risk_score = max(risk_score, scores["credential_abuse"]["score"])
+        if scores.get("exposure", {}).get("score", 0.0) >= 0.80:
+            risk_score = max(risk_score, scores["exposure"]["score"])
             
         risk_score = min(max(risk_score, 0.0), 1.0)
 
@@ -189,7 +212,13 @@ class RiskEngine:
             labels.append("RATE_ABUSE")
         if scores.get("anomaly", {}).get("score", 0.0) >= 0.70:
             labels.append("TOKEN_ANOMALY")
-            
+        if scores.get("exposure", {}).get("score", 0.0) >= 0.50:
+            labels.append("EXCESSIVE_DATA_EXPOSURE")
+        if scores.get("mass_assignment", {}).get("score", 0.0) >= 0.50:
+            labels.append("MASS_ASSIGNMENT")
+        if scores.get("credential_abuse", {}).get("score", 0.0) >= 0.50:
+            labels.append("CREDENTIAL_ABUSE")
+
         # Add labels from overrides
         if token_error in ("bad_signature", "alg_none", "expired"):
             labels.append("TOKEN_ANOMALY")

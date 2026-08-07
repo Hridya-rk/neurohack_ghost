@@ -7,6 +7,8 @@ from engine.baseline import BaselineTracker
 from engine.detectors.bola import BolaDetector
 from engine.detectors.bfla import BflaDetector
 from engine.detectors.exposure import ExposureDetector
+from engine.detectors.mass_assignment import MassAssignmentDetector
+from engine.detectors.credential_abuse import CredentialAbuseDetector
 from engine.sequence import SequenceDetector
 from engine.anomaly import IsolationForestScorer
 from engine.graph import AccessGraph
@@ -24,6 +26,8 @@ class DetectionEngine:
         self.bola_detector = BolaDetector()
         self.bfla_detector = BflaDetector()
         self.exposure_detector = ExposureDetector(alpha=0.05)
+        self.mass_assignment_detector = MassAssignmentDetector()
+        self.credential_abuse_detector = CredentialAbuseDetector()
         self.sequence_detector = SequenceDetector()
         self.anomaly_scorer = IsolationForestScorer(
             n_estimators=self.config.get("anomaly_estimators", 10),
@@ -105,7 +109,10 @@ class DetectionEngine:
             bfla_res = self.bfla_detector.score(event)
             seq_res = self.sequence_detector.score(event)
             anomaly_score = self.anomaly_scorer.score(fv)
-            
+            exposure_res = self.exposure_detector.score(event)
+            mass_assignment_res = self.mass_assignment_detector.score(event)
+            credential_abuse_res = self.credential_abuse_detector.score(event)
+
             # Inter-arrival rate baseline z-score
             route_template = event.get("route_template", "")
             ts = event.get("ts", 0.0)
@@ -119,7 +126,10 @@ class DetectionEngine:
                 "bfla": bfla_res,
                 "sequence": seq_res,
                 "anomaly": {"score": anomaly_score, "detail": f"Isolation forest statistical anomaly: {anomaly_score:.2f}"},
-                "rate": {"score": rate_score, "detail": f"Inter-arrival rate deviation (z-score: {rate_z:.2f})"}
+                "rate": {"score": rate_score, "detail": f"Inter-arrival rate deviation (z-score: {rate_z:.2f})"},
+                "exposure": exposure_res,
+                "mass_assignment": mass_assignment_res,
+                "credential_abuse": credential_abuse_res,
             }
 
             # 3. Aggregation and Fusion
@@ -201,6 +211,12 @@ class DetectionEngine:
         if status is not None:
             self.sub_status_history[sub_key].append(status)
 
+        # Track login outcomes by IP for the credential-abuse detector
+        if route_template == "/api/v1/auth/login" and status is not None:
+            self.credential_abuse_detector.observe_attempt(
+                client_ip, ts, success=(200 <= status < 300)
+            )
+
         # 5. Inform detectors of observed request results
         is_allowed = verdict.get("decision") in ("ALLOW", "MONITOR")
         
@@ -210,8 +226,16 @@ class DetectionEngine:
         if is_allowed:
             # Seed BOLA only with verified successful mappings
             if status is not None and 200 <= status < 300:
+                roles = event.get("identity", {}).get("roles", [])
+                # A resource's recorded tenant should reflect who it belongs to, not
+                # whoever happens to be accessing it. A support/admin agent legitimately
+                # servicing another tenant's resource must not overwrite that resource's
+                # tenant with their own -- doing so manufactures a false "tenant mismatch"
+                # against the real owner the next time they access their own resource.
+                is_self_service_role = not roles or all(r.lower() == "customer" for r in roles)
+                observed_tenant = event.get("identity", {}).get("tenant") if is_self_service_role else None
                 self.bola_detector.observe_success(
-                    sub, event.get("resource_ids", []), event.get("identity", {}).get("tenant")
+                    sub, event.get("resource_ids", []), observed_tenant
                 )
             # Seed BFLA with valid mappings
             for role in event.get("identity", {}).get("roles", []):

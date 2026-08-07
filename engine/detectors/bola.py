@@ -80,6 +80,22 @@ class BolaDetector:
         max_bola_score = 0.0
         reasons = []
 
+        # Resource cardinality: how many distinct resources this subject has legitimately
+        # touched before. Used to scale BOTH checks below -- a low-history actor crossing
+        # a tenant/ownership boundary is far more suspicious than a busy support/admin
+        # account that legitimately services many tenants' resources over time.
+        cardinality = len(self.owned_by.get(sub, set()))
+
+        def cardinality_scaled_score() -> float:
+            if cardinality <= 3:
+                return 0.95
+            elif cardinality <= 10:
+                return 0.80
+            elif cardinality <= 50:
+                return 0.40
+            else:
+                return 0.15
+
         # 1. Tenant Mismatch Check
         tenant_mismatch = False
         if tenant:
@@ -89,29 +105,16 @@ class BolaDetector:
                     tenant_mismatch = True
                     reasons.append(f"Resource {r_id} belongs to tenant {known_tenant}, but user belongs to tenant {tenant}.")
         if tenant_mismatch:
-            max_bola_score = max(max_bola_score, 0.95)
+            max_bola_score = max(max_bola_score, cardinality_scaled_score())
 
         # 2. Ownership Violation Check
         ownership_violation = False
-        cardinality = len(self.owned_by.get(sub, set()))
-        
+
         for r_id in resource_ids:
             owners = self.owner_of.get(r_id, set())
             if owners and sub not in owners:
                 ownership_violation = True
-                # Scale risk by user's resource cardinality. 
-                # Lower cardinality = higher suspicion (normal customer). 
-                # High cardinality = likely admin/support or service token.
-                if cardinality <= 3:
-                    score_val = 0.95
-                elif cardinality <= 10:
-                    score_val = 0.80
-                elif cardinality <= 50:
-                    score_val = 0.40
-                else:
-                    score_val = 0.15
-                
-                max_bola_score = max(max_bola_score, score_val)
+                max_bola_score = max(max_bola_score, cardinality_scaled_score())
                 owners_list = ", ".join(list(owners)[:2])
                 reasons.append(f"User requested resource {r_id} owned by {owners_list} (user owns {cardinality} resource(s) in total).")
 

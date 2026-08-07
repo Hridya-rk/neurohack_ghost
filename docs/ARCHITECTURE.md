@@ -1,68 +1,137 @@
 # SENTRA Architecture
 
-This document outlines the architecture, data flow, scaling model, and failure modes of SENTRA.
+This document describes the architecture, request lifecycle, scaling model, and
+failure modes of SENTRA **as actually built** — not as originally envisioned. Where
+this differs from an earlier draft of this doc (which described a Redis-backed,
+horizontally-scaled design), that design was never implemented; this reflects what
+runs today.
 
 ## Component Diagram
 
 ```mermaid
 graph TD
-    Client((Client)) -->|API Requests| Gateway[SENTRA Gateway :8080]
-    Gateway <-->|Pre/Post Flight| Engine[Security Engine in-process]
-    Gateway -->|Proxied Requests| MockAPI[Mock API :9000]
-    Engine <-->|State Sync & Pub/Sub| Redis[(Redis :6379)]
-    Redis -->|WebSocket Broadcast| Dashboard[SENTRA Dashboard :5173]
+    Client((Client)) -->|API Requests| Gateway[SENTRA Gateway :8080\nsingle process]
+    Gateway <-->|score / observe, in-process call| Engine[Detection Engine\nin-memory state]
+    Gateway -->|Proxy, ALLOW/MONITOR only| API[Target API :9000]
+    Gateway -->|WebSocket: event/stats/incident frames\nbackground task, non-blocking| Dashboard[Dashboard :5173]
+    Dashboard -->|REST: stats/events/incidents/graph| Gateway
 ```
+
+There is no Redis, no message broker, and no second process. The gateway and the
+detection engine are one Python process with one set of in-memory dicts/deques —
+that's the entire state store. This is a deliberate hackathon-scope simplification,
+not an oversight; see **Scaling Model** below for what it costs.
 
 ## Request Lifecycle Sequence
 
-The following sequence details the lifecycle of a request flowing through the SENTRA Gateway, annotated with typical timings:
+Measured timings from `docs/BENCHMARK_REPORT.md` (in-process engine, warmed up,
+N=50,000), not estimates. `~` marks the one step I didn't isolate a number for.
 
 ```mermaid
 sequenceDiagram
     participant C as Client
-    participant G as SENTRA Gateway
-    participant E as Security Engine
-    participant U as Upstream API
+    participant G as Gateway
+    participant E as Detection Engine
+    participant U as Target API
     participant D as Dashboard
 
-    C->>G: 1. Request arrives (~0.1ms)
-    G->>G: 2. JWT decode + Identity extraction (~0.3ms)
-    G->>G: 3. ApiEvent construction (~0.2ms)
-    G->>E: 4. Engine.score() pre-flight (~2-5ms)
-    
-    alt Decision: BLOCK/CHALLENGE
-        E-->>G: Return Block
-        G-->>C: 5a. Return 403 Forbidden (~0.1ms)
-    else Decision: ALLOW/MONITOR
-        E-->>G: Return Allow
-        G->>U: 5b. Proxy to upstream
-        U-->>G: 6. Upstream response (~5-50ms)
+    C->>G: 1. Request arrives
+    G->>G: 2. JWT decode + identity extraction (~sub-ms)
+    G->>G: 3. ApiEvent construction, route-template match (~sub-ms)
+    G->>E: 4. engine.score() -- pre-flight, PRE-BLOCK decision
+    Note over E: p50 1.29ms / p95 2.09ms / p99 2.57ms (measured, N=50,000)
+    E-->>G: Verdict (risk_score, decision, reasons)
+    G->>G: 5. PolicyEngine.decide() -- rule match or risk-band fallback
+
+    alt Decision: BLOCK / CHALLENGE / THROTTLE
+        G-->>C: 6a. 403 / 401 / 429, upstream never called
+        G-)E: 7a. engine.observe() scheduled as background task (upstream={})
+    else Decision: ALLOW / MONITOR
+        G->>U: 6b. Proxy to target API
+        U-->>G: Real response
         G-->>C: Forward response
-        G-x E: 7. Engine.observe() post-flight (~1-3ms async)
-        E-x D: 8. WebSocket broadcast to dashboard (~0.1ms async)
+        G-)E: 7b. engine.observe() scheduled as background task (real upstream data)
     end
+    G-)D: 8. WebSocket broadcast (event/stats/incident), background task, never blocks the response
 ```
 
-## Data Flow Diagram
+The critical property for the latency budget: **steps 6a/6b (the response to the
+client) happen before step 7/8 (state update and dashboard broadcast)** — both are
+scheduled as FastAPI background tasks, so a slow or failing observer/broadcast can
+never add latency to the decision the client is waiting on.
 
-1. **Ingestion:** API traffic enters the SENTRA Gateway. The gateway acts as a reverse proxy, intercepting every request.
-2. **Analysis:** The Gateway extracts identity metadata (JWT claims, tokens, IP, User-Agent) and constructs an `ApiEvent`.
-3. **Scoring:** The Engine processes the `ApiEvent` in real-time, executing behavioral models and heuristics to calculate a threat score.
-4. **Enforcement:** Based on the score, the Gateway makes a synchronous allow/block routing decision.
-5. **Observation:** Once the upstream API responds, a post-flight `observe()` phase updates state in Redis asynchronously.
-6. **Visualization:** Relevant threat data and metrics are pushed via Redis Pub/Sub to the Dashboard via WebSockets.
+## Data Flow
 
-## Scaling Model
+1. **Ingestion** — the gateway's catch-all route intercepts every request, builds an
+   `ApiEvent` (method, path, route template, resource IDs, identity, no upstream data
+   yet).
+2. **Scoring** — `DetectionEngine.score()` runs the full detector stack (BOLA, BFLA,
+   sequence, anomaly, rate, exposure, mass-assignment, credential-abuse) and the risk
+   fusion in `engine/risk.py`, purely in-memory, no I/O.
+3. **Enforcement** — `PolicyEngine.decide()` maps the verdict to a decision via
+   explicit rules first, then the `RISK_BANDS` fallback from `contracts/schemas.py`.
+4. **Proxy (conditional)** — only ALLOW/MONITOR requests reach the target API.
+5. **Observation (background)** — `engine.observe()` updates ownership graphs,
+   role/route history, sequence transitions, and exposure baselines. Scheduled via
+   `BackgroundTasks`, runs after the response is already sent.
+6. **Broadcast (background)** — the same background task pushes the event, refreshed
+   stats, and any newly-correlated incident over the WebSocket to connected
+   dashboards.
 
-SENTRA is designed to scale horizontally across high-throughput environments.
-- **Stateless Gateway:** The gateway instances are largely stateless and can be scaled horizontally behind a load balancer.
-- **Shared State via Redis:** The Security Engine maintains real-time behavior profiles (e.g., token usage, resource access graphs, rate limits) across distributed gateway instances via a shared Redis cluster.
-- **In-process Engine:** The Engine runs in-process with the Gateway, avoiding extra network hops for scoring, leading to single-digit millisecond latency.
+## Scaling Model — what this build can and cannot do
 
-## HA & Failure Modes
+**Can:** run a single instance handling real traffic with sub-3ms p99 decision
+latency (measured). The in-process engine alone sustains ~700 req/s single-threaded.
 
-SENTRA is engineered with resilience in mind:
-- **Redis Dies:** The Engine falls back to an in-memory cache. It loses cross-instance synchronization but continues to protect traffic based on local state.
-- **Engine Throws Exception:** SENTRA is configured to "fail open" to ensure business continuity. The request is allowed (ALLOW), and an alert is logged.
-- **Upstream Slow:** Gateway times out at 30s. The Engine still successfully scores the pre-flight request and logs the timeout anomaly.
-- **Dashboard Down:** The Dashboard is purely an observability tool. If it goes offline, there is zero impact on the security decisions and gateway performance.
+**Cannot (yet), and why that's a real limitation, not just an unmeasured one:**
+- **No horizontal scaling.** All behavioral state (who owns what, role/route
+  history, sequence transitions) lives in one process's memory. Running two gateway
+  replicas today means two engines with two independent, unsynchronized views of the
+  world — a user's session split across replicas would look like two different new
+  users each time, degrading detection quality, not just losing some shared cache.
+  Multi-replica support (a shared store all replicas write through) is explicitly
+  cut from this build's scope — see the project's own priority-cut list.
+- **No persistence.** Restart the gateway and all learned behavior is gone except
+  what `warmup()` re-loads from `fixtures/benign_events.jsonl` at boot. Incidents,
+  quarantined tokens, and graphs from the current session are lost.
+- **End-to-end gateway throughput was not reliably measured** in this dev
+  environment — see `docs/BENCHMARK_REPORT.md` Section 3 for the specific
+  measurement confound (client-side load generator bottleneck on Windows, confirmed
+  by testing 1 vs 4 gateway worker processes with no throughput difference). The
+  in-process engine number above is the only throughput figure I'd stand behind.
+
+If this needs to scale beyond one instance, the state currently held in
+`DetectionEngine`'s in-memory dicts (`owner_of`, `role_routes`, sequence transition
+counts, exposure baselines, quarantined tokens) would need to move to a shared store
+(Redis was the original plan, never implemented) that every replica reads and writes
+through on every request/observe — which reintroduces a network hop into the hot
+path and would need its own latency budget.
+
+## Failure Modes
+
+Verified by deliberately triggering each of these against a running instance, not
+assumed:
+
+- **Engine raises an exception mid-score** — caught in two places
+  (`DetectionEngine.score()`'s internal try/except, and the gateway's own wrapper
+  around it). Verified: a deliberately malformed event (`identity: None`,
+  non-list `resource_ids`) returns `{"decision": "ALLOW", "policy_matched":
+  "POLICY_FAIL_OPEN", ...}` with the real exception message in `reasons`, not an
+  unhandled 500. Fails open, per the "fail open on errors, fail closed on threats"
+  rule this project was built under.
+- **Target API is down** — verified: gateway returns a clean `502 {"error": "Bad
+  Gateway", "detail": "..."}`, and the gateway process itself keeps serving other
+  requests normally (health check still returns `200` throughout). Once the target
+  API comes back, requests succeed again with no gateway restart needed.
+- **Redis dies** — not applicable; Redis is not part of this build. (An earlier
+  version of this document described a Redis fallback path. That path was never
+  implemented because Redis itself was never wired in — correcting the record here
+  rather than leaving a described behavior that doesn't exist.)
+- **Dashboard is down or disconnects** — the gateway's WebSocket broadcast checks
+  `if active_websockets:` before doing any work and iterates defensively (dead
+  sockets are pruned, not retried). No impact on decision latency or enforcement;
+  the dashboard is purely observability.
+- **A single gateway worker process crashes** — no supervisor/restart policy is
+  configured in this build (no systemd unit, no Docker healthcheck restart, no
+  process manager). This is a real gap for a production deployment, not yet
+  addressed here.

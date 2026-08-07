@@ -1,0 +1,129 @@
+{
+  "summary": {
+    "attack": "Excessive Data Exposure",
+    "total_requests": 11,
+    "total_records_retrieved": 0,
+    "max_limit_tested": 50000
+  },
+  "events": [
+    {
+      "event_id": "b8a1e849c37d42199ae7a0981f89ec52",
+      "ts": 1786124688.5455596,
+      "path": "/api/v1/accounts",
+      "limit": 1000,
+      "status": 403,
+      "record_count": 0,
+      "resp_size": 141,
+      "latency_ms": 10.94,
+      "label": "EXCESSIVE_DATA_EXPOSURE"
+    },
+    {
+      "event_id": "9aedd95188d144d68f423939f059f48e",
+      "ts": 1786124688.8618352,
+      "path": "/api/v1/accounts/1001/transactions",
+      "limit": 1000,
+      "status": 403,
+      "record_count": 0,
+      "resp_size": 141,
+      "latency_ms": 13.3,
+      "label": "EXCESSIVE_DATA_EXPOSURE"
+    },
+    {
+      "event_id": "36b0cbd75a26453b954b650c258bd278",
+      "ts": 1786124689.1849546,
+      "path": "/api/v1/accounts",
+      "limit": 5000,
+      "status": 403,
+      "record_count": 0,
+      "resp_size": 163,
+      "latency_ms": 9.31,
+      "label": "EXCESSIVE_DATA_EXPOSURE"
+    },
+    {
+      "event_id": "b7145efe4f294e0bbeef2fa9fdd7a669",
+      "ts": 1786124689.497944,
+      "path": "/api/v1/accounts/1001/transactions",
+      "limit": 5000,
+      "status": 403,
+      "record_count": 0,
+      "resp_size": 141,
+      "latency_ms": 12.31,
+      "label": "EXCESSIVE_DATA_EXPOSURE"
+    },
+    {
+      "event_id": "4c90d7f7e799436787ff6235d21028b1",
+      "ts": 1786124689.8245528,
+      "path": "/api/v1/accounts",
+      "limit": 10000,
+      "status": 403,
+      "record_count": 0,
+      "resp_size": 163,
+      "latency_ms": 13.61,
+      "label": "EXCESSIVE_DATA_EXPOSURE"
+    },
+    {
+      "event_id": "d1fa9d10abcc4f30834134194032ac3f",
+      "ts": 1786124690.1507416,
+      "path": "/api/v1/accounts/1001/transactions",
+      "limit": 10000,
+      "status": 403,
+      "record_count": 0,
+      "resp_size": 141,
+      "latency_ms": 10.39,
+      "label": "EXCESSIVE_DATA_EXPOSURE"
+    },
+    {
+      "event_id": "5f726af3872543e5a9250aea0c1c00cb",
+      "ts": 1786124690.479233,
+      "path": "/api/v1/accounts",
+      "limit": 50000,
+      "status": 403,
+      "record_count": 0,
+      "resp_size": 163,
+      "latency_ms": 13.28,
+      "label": "EXCESSIVE_DATA_EXPOSURE"
+    },
+    {
+      "event_id": "a4de9522b0fa4698956abf5effac43d9",
+      "ts": 1786124690.8030438,
+      "path": "/api/v1/accounts/1001/transactions",
+      "limit": 50000,
+      "status": 403,
+      "record_count": 0,
+      "resp_size": 141,
+      "latency_ms": 10.09,
+      "label": "EXCESSIVE_DATA_EXPOSURE"
+    },
+    {
+      "event_id": "0f785e6e4ba44f3393e44b65d6dd5f86",
+      "ts": 1786124691.1187196,
+      "path": "/api/v1/accounts",
+      "query": "fields=*",
+      "status": 403,
+      "resp_size": 163,
+      "latency_ms": 13.21,
+      "label": "EXCESSIVE_DATA_EXPOSURE"
+    },
+    {
+      "event_id": "033e8eb214b94522b8b3f1380ad42cf0",
+      "ts": 1786124691.4454155,
+      "path": "/api/v1/users/user_001/profile",
+      "query": "fields=*",
+      "status": 403,
+      "resp_size": 205,
+      "latency_ms": 12.47,
+      "label": "EXCESSIVE_DATA_EXPOSURE"
+    },
+    {
+      "event_id": "88b6a05dca90403cb38e60f8827b33b6",
+      "ts": 1786124691.7729638,
+      "path": "/api/v1/accounts",
+      "offset": 0,
+      "limit": 100,
+      "status": 403,
+      "record_count": 0,
+      "latency_ms": 11.66,
+      "label": "EXCESSIVE_DATA_EXPOSURE"
+    }
+  ]
+}

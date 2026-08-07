@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 try:
-    from engine.engine import DetectionEngine
+    from engine import DetectionEngine
 except ImportError:
     class DetectionEngine:
         def score(self, event):
@@ -11,11 +11,35 @@ except ImportError:
 
 def run_in_process(events):
     engine = DetectionEngine()
+    # Warm up exactly like the gateway does at startup -- without this BOLA/BFLA have
+    # no ownership/role history at all and would never fire, understating recall badly.
+    benign_path = Path("fixtures/benign_events.jsonl")
+    if benign_path.exists():
+        with open(benign_path, "r") as f:
+            benign_events = [json.loads(line) for line in f if line.strip()]
+        stats = engine.warmup(benign_events)
+        print(f"Warmup: {stats.get('events_processed', 0)} benign events")
+
     verdicts = {}
     for e in events:
         eid = e.get("event_id")
-        if eid:
-            verdicts[eid] = engine.score(e)
+        if not eid:
+            continue
+        verdict = engine.score(e)
+        verdicts[eid] = verdict
+        # Mirror the live gateway: it only calls the real upstream (and thus only
+        # observes a real response) for ALLOW/MONITOR -- a blocked/challenged/throttled
+        # request never reaches it. Fixture events carry a baked-in "upstream" field
+        # regardless of our decision, so without this an attacker's own inflated
+        # responses would poison baselines with data the live gateway never sees.
+        observe_event = e
+        if verdict.get("decision") not in ("ALLOW", "MONITOR"):
+            observe_event = dict(e)
+            observe_event["upstream"] = {}
+        try:
+            engine.observe(observe_event, verdict)
+        except Exception:
+            pass
     return verdicts
 
 def run_fixture(events):
@@ -70,7 +94,7 @@ def main():
         eid = e.get("event_id")
         if not eid: continue
         
-        true_label = labels_map.get(eid, "NORMAL")
+        true_label = labels_map.get(eid, "") or "NORMAL"
         v = verdicts.get(eid, {"risk_score": 0.0, "labels": []})
         
         y_true_labels.append(true_label)

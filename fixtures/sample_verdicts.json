@@ -1,8 +1,8 @@
 [
   {
-    "event_id": "0c46b4ae3ddbc303cc448686b2e3b086",
-    "risk_score": 0.8151988412913157,
-    "decision": "ALLOW",
+    "event_id": "df43864df65458ee65403e9c023648f9",
+    "risk_score": 0.12813896888165602,
+    "decision": "MONITOR",
     "labels": [
       "BOLA"
     ],
@@ -27,9 +27,9 @@
     "policy_matched": "block_all_bola"
   },
   {
-    "event_id": "2fc983b1a8496931f4262ea51933e7cf",
-    "risk_score": 0.4358956716752347,
-    "decision": "ALLOW",
+    "event_id": "787e91a6e0f3d058a20fb8952554e563",
+    "risk_score": 0.2317324226362022,
+    "decision": "BLOCK",
     "labels": [
       "BFLA"
     ],
@@ -54,9 +54,9 @@
     "policy_matched": null
   },
   {
-    "event_id": "4d57075b9a3c0f9f213062e347360ca7",
-    "risk_score": 0.7983229393799903,
-    "decision": "ALLOW",
+    "event_id": "cbce3c57bc9c424af2c45306e36cd86f",
+    "risk_score": 0.519781358421985,
+    "decision": "MONITOR",
     "labels": [
       "TOKEN_ANOMALY"
     ],
@@ -81,9 +81,9 @@
     "policy_matched": null
   },
   {
-    "event_id": "1f73ad24c0712487904ac505676b2126",
-    "risk_score": 0.9608075076110852,
-    "decision": "ALLOW",
+    "event_id": "f26b0ad498d7f06340c082a43c40cbe6",
+    "risk_score": 0.28937147990956597,
+    "decision": "CHALLENGE",
     "labels": [
       "CREDENTIAL_ABUSE"
     ],
@@ -108,9 +108,9 @@
     "policy_matched": null
   },
   {
-    "event_id": "210ff918d3d7249587315f57fe9e3e1f",
-    "risk_score": 0.38732648736429565,
-    "decision": "BLOCK",
+    "event_id": "4956def320050c349393f2a675ec43de",
+    "risk_score": 0.857011347674985,
+    "decision": "MONITOR",
     "labels": [
       "RATE_ABUSE"
     ],
@@ -135,332 +135,8 @@
     "policy_matched": null
   },
   {
-    "event_id": "5c76181e8da315989169364724f281f1",
-    "risk_score": 0.467757059696406,
-    "decision": "BLOCK",
-    "labels": [
-      "EXCESSIVE_DATA_EXPOSURE"
-    ],
-    "reasons": [
-      {
-        "detector": "excessive_data_exposure_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched EXCESSIVE_DATA_EXPOSURE",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": null
-  },
-  {
-    "event_id": "b4b864605844cacac67aa6517796d70f",
-    "risk_score": 0.4649975073009779,
-    "decision": "CHALLENGE",
-    "labels": [
-      "SCRAPING"
-    ],
-    "reasons": [
-      {
-        "detector": "scraping_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched SCRAPING",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": null
-  },
-  {
-    "event_id": "58d1fbbc50a4ef8ac18c0e9701bec058",
-    "risk_score": 0.818991076633683,
-    "decision": "MONITOR",
-    "labels": [
-      "ENUMERATION"
-    ],
-    "reasons": [
-      {
-        "detector": "enumeration_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched ENUMERATION",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": null
-  },
-  {
-    "event_id": "e6658855ea410322e2a99fc554ff817b",
-    "risk_score": 0.4448924329389653,
-    "decision": "CHALLENGE",
-    "labels": [
-      "MASS_ASSIGNMENT"
-    ],
-    "reasons": [
-      {
-        "detector": "mass_assignment_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched MASS_ASSIGNMENT",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": null
-  },
-  {
-    "event_id": "d55b3c28a70c0bceffa3fd137b23f5cc",
-    "risk_score": 0.11704335346940037,
-    "decision": "THROTTLE",
-    "labels": [
-      "SEQUENCE_ANOMALY"
-    ],
-    "reasons": [
-      {
-        "detector": "sequence_anomaly_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched SEQUENCE_ANOMALY",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": null
-  },
-  {
-    "event_id": "85143e4781f9be3b9c44b56f04dd8f2c",
-    "risk_score": 0.9519635846359795,
-    "decision": "THROTTLE",
-    "labels": [
-      "UNAUTHENTICATED"
-    ],
-    "reasons": [
-      {
-        "detector": "unauthenticated_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched UNAUTHENTICATED",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": null
-  },
-  {
-    "event_id": "8d182979a2399b331bc34f466486a4df",
-    "risk_score": 0.3967625005176417,
-    "decision": "THROTTLE",
-    "labels": [
-      "RECON"
-    ],
-    "reasons": [
-      {
-        "detector": "recon_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched RECON",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": null
-  },
-  {
-    "event_id": "2d1b25e4f351ac1e1187ebe42b0d290f",
-    "risk_score": 0.30867880722334995,
-    "decision": "BLOCK",
-    "labels": [
-      "BOLA"
-    ],
-    "reasons": [
-      {
-        "detector": "bola_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched BOLA",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": "block_all_bola"
-  },
-  {
-    "event_id": "267a33fd4d8847326da1d0432e40f4c7",
-    "risk_score": 0.22344015496458652,
-    "decision": "MONITOR",
-    "labels": [
-      "BFLA"
-    ],
-    "reasons": [
-      {
-        "detector": "bfla_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched BFLA",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": null
-  },
-  {
-    "event_id": "274745ff37b752d154700837bf4c765e",
-    "risk_score": 0.42202769306320953,
-    "decision": "ALLOW",
-    "labels": [
-      "TOKEN_ANOMALY"
-    ],
-    "reasons": [
-      {
-        "detector": "token_anomaly_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched TOKEN_ANOMALY",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": null
-  },
-  {
-    "event_id": "3db3aa90036a967266594a6e561dab8d",
-    "risk_score": 0.5287284214650194,
-    "decision": "THROTTLE",
-    "labels": [
-      "CREDENTIAL_ABUSE"
-    ],
-    "reasons": [
-      {
-        "detector": "credential_abuse_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched CREDENTIAL_ABUSE",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": null
-  },
-  {
-    "event_id": "2b39c7b0cdbd0efb2d0c270b0c52ac3c",
-    "risk_score": 0.38017854471183776,
-    "decision": "BLOCK",
-    "labels": [
-      "RATE_ABUSE"
-    ],
-    "reasons": [
-      {
-        "detector": "rate_abuse_detector",
-        "score": 0.9,
-        "weight": 1.0,
-        "contribution": 0.9,
-        "detail": "Detected pattern"
-      }
-    ],
-    "owasp": [
-      "API1"
-    ],
-    "mitre": [
-      "T1000"
-    ],
-    "explanation": "Pattern matched RATE_ABUSE",
-    "trust_tier": "low",
-    "inference_ms": 2.5,
-    "policy_matched": null
-  },
-  {
-    "event_id": "d4d674f2eb270b15ada77d52f4310b5c",
-    "risk_score": 0.27538817061443877,
+    "event_id": "849b2c71c923913a4d9fd9a1584bc648",
+    "risk_score": 0.27870972183751536,
     "decision": "THROTTLE",
     "labels": [
       "EXCESSIVE_DATA_EXPOSURE"
@@ -486,8 +162,8 @@
     "policy_matched": null
   },
   {
-    "event_id": "ecf7f44d75ab4ea6459d4959e2f4c0e3",
-    "risk_score": 0.554118002403079,
+    "event_id": "db790b7cf1ab65a0bb314bb530d3c924",
+    "risk_score": 0.4290399382286536,
     "decision": "CHALLENGE",
     "labels": [
       "SCRAPING"
@@ -513,9 +189,9 @@
     "policy_matched": null
   },
   {
-    "event_id": "35cd0815b73548dda3cd970e43c9ff47",
-    "risk_score": 0.36194645055251007,
-    "decision": "CHALLENGE",
+    "event_id": "59cb0fd99bc88aa2aa9a440939951ec3",
+    "risk_score": 0.9894852721804616,
+    "decision": "MONITOR",
     "labels": [
       "ENUMERATION"
     ],
@@ -540,9 +216,9 @@
     "policy_matched": null
   },
   {
-    "event_id": "78a7ae91e5587589c4f65fd5c11bbb55",
-    "risk_score": 0.9191505805609924,
-    "decision": "MONITOR",
+    "event_id": "7972aec6b3d20502e1f77a20ee359b00",
+    "risk_score": 0.5729427067326663,
+    "decision": "THROTTLE",
     "labels": [
       "MASS_ASSIGNMENT"
     ],
@@ -567,8 +243,8 @@
     "policy_matched": null
   },
   {
-    "event_id": "0210912e1fd4b05902ef0fc0446dfcae",
-    "risk_score": 0.9794877296059564,
+    "event_id": "bb4c22663c7b9786169e4809c49e58f3",
+    "risk_score": 0.2209369441694039,
     "decision": "THROTTLE",
     "labels": [
       "SEQUENCE_ANOMALY"
@@ -594,9 +270,9 @@
     "policy_matched": null
   },
   {
-    "event_id": "a4b6975cbb1d5bf04d7c2c3280617120",
-    "risk_score": 0.6015167991456897,
-    "decision": "BLOCK",
+    "event_id": "1d848f3485753245d8719b7dc37afef4",
+    "risk_score": 0.19789725721143736,
+    "decision": "THROTTLE",
     "labels": [
       "UNAUTHENTICATED"
     ],
@@ -621,9 +297,9 @@
     "policy_matched": null
   },
   {
-    "event_id": "6376bcaf4faced91861126b0184854ca",
-    "risk_score": 0.9479637148217953,
-    "decision": "CHALLENGE",
+    "event_id": "8586254ebd562a4b7ea0d048caafcd9b",
+    "risk_score": 0.16785830332569024,
+    "decision": "MONITOR",
     "labels": [
       "RECON"
     ],
@@ -648,8 +324,8 @@
     "policy_matched": null
   },
   {
-    "event_id": "cde163622473259a9b493cb53eb591d2",
-    "risk_score": 0.12767300178337126,
+    "event_id": "128f26af33564dd8b980098182f3055c",
+    "risk_score": 0.12819399754549463,
     "decision": "ALLOW",
     "labels": [
       "BOLA"
@@ -675,9 +351,9 @@
     "policy_matched": "block_all_bola"
   },
   {
-    "event_id": "f83c5029f0162c545986418f38e43a12",
-    "risk_score": 0.9521893685968249,
-    "decision": "ALLOW",
+    "event_id": "08c2e5ddb05f41d528db55699789f5b8",
+    "risk_score": 0.179546946722272,
+    "decision": "BLOCK",
     "labels": [
       "BFLA"
     ],
@@ -702,9 +378,9 @@
     "policy_matched": null
   },
   {
-    "event_id": "fbe336532f48ecdf4ac98c5b2e643ca3",
-    "risk_score": 0.8377285071453846,
-    "decision": "THROTTLE",
+    "event_id": "71627f0f10b752484e216577f8020e1f",
+    "risk_score": 0.5149398481595839,
+    "decision": "BLOCK",
     "labels": [
       "TOKEN_ANOMALY"
     ],
@@ -729,9 +405,9 @@
     "policy_matched": null
   },
   {
-    "event_id": "9526d45e948fbb7656734b45c36ce865",
-    "risk_score": 0.38501770891424525,
-    "decision": "THROTTLE",
+    "event_id": "062701db84870264f921a01fe040da5b",
+    "risk_score": 0.4422120058065787,
+    "decision": "MONITOR",
     "labels": [
       "CREDENTIAL_ABUSE"
     ],
@@ -756,9 +432,9 @@
     "policy_matched": null
   },
   {
-    "event_id": "2b2037dae1b26bbb7cdb12ebbbd79b88",
-    "risk_score": 0.5783423687698134,
-    "decision": "CHALLENGE",
+    "event_id": "40542db69b3b91a31a1d2dcaa3283042",
+    "risk_score": 0.32635618922706844,
+    "decision": "THROTTLE",
     "labels": [
       "RATE_ABUSE"
     ],
@@ -783,9 +459,333 @@
     "policy_matched": null
   },
   {
-    "event_id": "5d061c74610ffddc2e5797949669b676",
-    "risk_score": 0.5527595923331694,
+    "event_id": "2e78e3b66ca9da45463656069a8b76c4",
+    "risk_score": 0.8498190718610511,
+    "decision": "CHALLENGE",
+    "labels": [
+      "EXCESSIVE_DATA_EXPOSURE"
+    ],
+    "reasons": [
+      {
+        "detector": "excessive_data_exposure_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched EXCESSIVE_DATA_EXPOSURE",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": null
+  },
+  {
+    "event_id": "96b1ab0cff927241858d383d33a85dba",
+    "risk_score": 0.7834326587120921,
     "decision": "BLOCK",
+    "labels": [
+      "SCRAPING"
+    ],
+    "reasons": [
+      {
+        "detector": "scraping_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched SCRAPING",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": null
+  },
+  {
+    "event_id": "b1d77e25544d38b3383920c53a55be28",
+    "risk_score": 0.8920704788343681,
+    "decision": "ALLOW",
+    "labels": [
+      "ENUMERATION"
+    ],
+    "reasons": [
+      {
+        "detector": "enumeration_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched ENUMERATION",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": null
+  },
+  {
+    "event_id": "07db28fec89819cf42219f7259cd89d0",
+    "risk_score": 0.6578592687759747,
+    "decision": "CHALLENGE",
+    "labels": [
+      "MASS_ASSIGNMENT"
+    ],
+    "reasons": [
+      {
+        "detector": "mass_assignment_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched MASS_ASSIGNMENT",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": null
+  },
+  {
+    "event_id": "3db259bdf83f5329bd718ceaf049e11d",
+    "risk_score": 0.6270616979074971,
+    "decision": "ALLOW",
+    "labels": [
+      "SEQUENCE_ANOMALY"
+    ],
+    "reasons": [
+      {
+        "detector": "sequence_anomaly_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched SEQUENCE_ANOMALY",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": null
+  },
+  {
+    "event_id": "86bab3f01619315c8e1d5793cf6c09e4",
+    "risk_score": 0.10805308074041582,
+    "decision": "CHALLENGE",
+    "labels": [
+      "UNAUTHENTICATED"
+    ],
+    "reasons": [
+      {
+        "detector": "unauthenticated_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched UNAUTHENTICATED",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": null
+  },
+  {
+    "event_id": "300efb59316d43f771243df78291a791",
+    "risk_score": 0.6963643134061339,
+    "decision": "MONITOR",
+    "labels": [
+      "RECON"
+    ],
+    "reasons": [
+      {
+        "detector": "recon_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched RECON",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": null
+  },
+  {
+    "event_id": "6b7bea57471999a33bf0f9b9e8a526e0",
+    "risk_score": 0.9782112777198622,
+    "decision": "CHALLENGE",
+    "labels": [
+      "BOLA"
+    ],
+    "reasons": [
+      {
+        "detector": "bola_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched BOLA",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": "block_all_bola"
+  },
+  {
+    "event_id": "0372d7e621fcf66e20f9637008c56afe",
+    "risk_score": 0.2837378100801482,
+    "decision": "BLOCK",
+    "labels": [
+      "BFLA"
+    ],
+    "reasons": [
+      {
+        "detector": "bfla_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched BFLA",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": null
+  },
+  {
+    "event_id": "6abb11b21311d10376af1b9ac872ebb5",
+    "risk_score": 0.7737880330821635,
+    "decision": "ALLOW",
+    "labels": [
+      "TOKEN_ANOMALY"
+    ],
+    "reasons": [
+      {
+        "detector": "token_anomaly_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched TOKEN_ANOMALY",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": null
+  },
+  {
+    "event_id": "c993aef4fdd1ce048e600c47228ce1c1",
+    "risk_score": 0.49382615283478637,
+    "decision": "BLOCK",
+    "labels": [
+      "CREDENTIAL_ABUSE"
+    ],
+    "reasons": [
+      {
+        "detector": "credential_abuse_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched CREDENTIAL_ABUSE",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": null
+  },
+  {
+    "event_id": "e705504a85fc04b1bd9290e2c6415fa8",
+    "risk_score": 0.15572566145024938,
+    "decision": "BLOCK",
+    "labels": [
+      "RATE_ABUSE"
+    ],
+    "reasons": [
+      {
+        "detector": "rate_abuse_detector",
+        "score": 0.9,
+        "weight": 1.0,
+        "contribution": 0.9,
+        "detail": "Detected pattern"
+      }
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "explanation": "Pattern matched RATE_ABUSE",
+    "trust_tier": "low",
+    "inference_ms": 2.5,
+    "policy_matched": null
+  },
+  {
+    "event_id": "755ed9b249003462f1ab37d10e528edf",
+    "risk_score": 0.9481060086853197,
+    "decision": "CHALLENGE",
     "labels": [
       "EXCESSIVE_DATA_EXPOSURE"
     ],

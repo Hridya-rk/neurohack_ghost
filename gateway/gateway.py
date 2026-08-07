@@ -6,7 +6,9 @@ YAML/Adaptive Policy Engine, Ring-Buffer Latency Tracker, and FastAPI Proxy.
 
 from __future__ import annotations
 
+import asyncio
 import collections
+import json
 import os
 import re
 import time
@@ -204,7 +206,12 @@ async def build_api_event(request: Request) -> ApiEvent:
 
     query_params = dict(request.query_params)
     resource_ids: list[str] = []
-    for val in list(path_params.values()) + list(query_params.values()):
+    # Path-param values are resource identifiers by construction (captured from a
+    # recognized route-template ID slot) regardless of whether they look numeric/UUID --
+    # e.g. "user_001" in /api/v1/users/{user_id}/profile. The numeric/UUID sanity filter
+    # only makes sense for query params, which can be arbitrary strings.
+    resource_ids.extend(str(v) for v in path_params.values())
+    for val in query_params.values():
         if ID_PATTERN.match(str(val)):
             resource_ids.append(str(val))
 
@@ -245,18 +252,23 @@ async def build_api_event(request: Request) -> ApiEvent:
 # SECTION 4: AUTHENTICATION & JWT VALIDATION
 # =====================================================================
 
-JWT_SECRET = "sentra-super-secret-key-hackathon-2026"
+JWT_SECRET = "sentra-demo-secret-key-2024"  # must match mock_api/main.py's signing secret
 
 
 def extract_identity(auth_header: str | None) -> Identity:
     if not auth_header or not auth_header.startswith("Bearer "):
+        # No token was presented at all -- this is not the same as a token that
+        # was presented and rejected. token_valid=True here (nothing to invalidate)
+        # so engine/risk.py's POLICY_UNAUTHENTICATED override (which already exempts
+        # public routes like /api/v1/auth/login) is what decides this case, instead
+        # of the POLICY_INVALID_TOKEN override meant for forged/tampered tokens.
         return Identity(
             sub=None,
             roles=[],
             scopes=[],
             tenant=None,
             token_id=None,
-            token_valid=False,
+            token_valid=True,
             token_error=None,
             auth_method="none",
         )
@@ -480,34 +492,36 @@ def execute_hot_path(
     token_id = event.get("identity", {}).get("token_id")
     trust_tier = TRUST_TIERS.get(sub, "NORMAL") if sub else "NORMAL"
 
-    if token_id and token_id in QUARANTINED_TOKENS:
-        verdict = Verdict(
-            event_id=event["event_id"],
-            risk_score=1.0,
-            decision="BLOCK",
-            labels=["TOKEN_ANOMALY"],
-            explanation="Token jti is actively quarantined due to prior CRITICAL incident.",
-            trust_tier="UNTRUSTED",
-            policy_matched="quarantine_override",
-        )
-    else:
-        try:
-            engine_result = engine.score(event)
-        except Exception:
-            engine_result = {
-                "risk_score": 0.0,
-                "explanation": "Engine fallback: fail-open",
-            }
+    try:
+        engine_result = engine.score(event)
+    except Exception:
+        engine_result = {
+            "risk_score": 0.0,
+            "explanation": "Engine fallback: fail-open",
+        }
 
-        verdict = policy.decide(
-            event, engine_result, trust_tier=trust_tier
-        )
+    verdict = policy.decide(event, engine_result, trust_tier=trust_tier)
+
+    # A quarantined token is always blocked (fail closed on a confirmed threat),
+    # but we keep the engine's real score/reasons instead of a synthetic 1.0 --
+    # otherwise every event after the first quarantine hit looks identical and
+    # the incident evidence/dashboard trajectory goes flat.
+    if token_id and token_id in QUARANTINED_TOKENS:
+        verdict["decision"] = "BLOCK"
+        verdict["policy_matched"] = "quarantine_override"
+        verdict["trust_tier"] = "UNTRUSTED"
 
     duration_ms = (time.perf_counter_ns() - start_ns) / 1_000_000.0
     LATENCY_BUFFER.append(duration_ms)
     verdict["inference_ms"] = round(duration_ms, 3)
 
-    EVENT_BUFFER.append({"event": event, "verdict": verdict})
+    # Store verdict directly on the event (matching ApiEvent.verdict in the contract)
+    # rather than nesting {"event":..., "verdict":...} -- the dashboard reads
+    # event.verdict as a flat field. `event` is stored by reference so the upstream
+    # proxy path can fill in real status/latency after the fact and have it reflected
+    # here too.
+    event["verdict"] = verdict
+    EVENT_BUFFER.append(event)
     return verdict, duration_ms
 
 
@@ -541,6 +555,23 @@ async def startup():
         limits=httpx.Limits(max_keepalive_connections=100),
     )
 
+    fixtures_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fixtures", "benign_events.jsonl")
+    warmup_events: list[dict[str, Any]] = []
+    if os.path.exists(fixtures_path):
+        with open(fixtures_path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    warmup_events.append(json.loads(line))
+
+    t0 = time.perf_counter()
+    warmup_stats = engine.warmup(warmup_events)
+    warmup_duration_s = time.perf_counter() - t0
+    print(
+        f"[SENTRA] warmup complete: {warmup_stats.get('events_processed', 0)} events "
+        f"in {warmup_duration_s:.2f}s ({warmup_stats})"
+    )
+
 
 @app.on_event("shutdown")
 async def shutdown():
@@ -553,8 +584,7 @@ async def sentra_health():
     return {"status": "ok", "uptime_s": time.time(), "engine_ready": True}
 
 
-@app.get("/_sentra/stats")
-async def sentra_stats():
+def compute_stats() -> dict[str, Any]:
     lat = get_latency_stats()
     total = len(EVENT_BUFFER)
     blocked = sum(
@@ -568,8 +598,9 @@ async def sentra_stats():
     throttled = sum(
         1 for e in EVENT_BUFFER if e["verdict"]["decision"] == "THROTTLE"
     )
+    engine_stats = engine.snapshot().get("stats", {})
     return {
-        "rps": 0.0,
+        "rps": engine_stats.get("rps", 0.0),
         "total_requests": total,
         "blocked": blocked,
         "challenged": challenged,
@@ -582,8 +613,13 @@ async def sentra_stats():
             "CHALLENGE": challenged,
             "THROTTLE": throttled,
         },
-        "labels": {},
+        "labels": engine_stats.get("labels", {}),
     }
+
+
+@app.get("/_sentra/stats")
+async def sentra_stats():
+    return compute_stats()
 
 
 @app.get("/_sentra/events")
@@ -596,6 +632,16 @@ async def sentra_events(limit: int = 200):
 @app.get("/_sentra/incidents")
 async def sentra_incidents():
     return {"incidents": engine.incidents()}
+
+
+@app.get("/_sentra/incidents/{incident_id}")
+async def sentra_incident_detail(incident_id: str):
+    for inc in engine.incidents():
+        if inc.get("incident_id") == incident_id:
+            event_ids = set(inc.get("event_ids", []))
+            inc_events = [e for e in EVENT_BUFFER if e["event_id"] in event_ids]
+            return {"incident": inc, "events": inc_events}
+    return JSONResponse(status_code=404, content={"error": "Incident not found"})
 
 
 @app.get("/_sentra/graph")
@@ -614,6 +660,74 @@ async def update_policies(payload: dict):
         f.write(payload.get("yaml", ""))
     count = policy.reload()
     return {"ok": True, "reloaded": count}
+
+
+async def broadcast_ws(frame: dict[str, Any]) -> None:
+    """Push a frame to every connected dashboard. Never called on the request
+    hot path -- always scheduled as a background task."""
+    dead: list[WebSocket] = []
+    for ws in active_websockets:
+        try:
+            await ws.send_json(frame)
+        except Exception:
+            dead.append(ws)
+    for ws in dead:
+        if ws in active_websockets:
+            active_websockets.remove(ws)
+
+
+async def observe_and_broadcast(event: dict, verdict: dict) -> None:
+    """Background task: update engine state, then stream the result to any
+    connected dashboards over the live WebSocket."""
+    incident = None
+    try:
+        incident = engine.observe(event, verdict)
+    except Exception:
+        incident = None
+    if active_websockets:
+        await broadcast_ws({"type": "event", "payload": event})
+        await broadcast_ws({"type": "stats", "payload": compute_stats()})
+        if incident:
+            await broadcast_ws({"type": "incident", "payload": incident})
+
+
+FIXTURES_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fixtures")
+
+
+async def run_replay(fixtures_path: str, speed: float) -> None:
+    with open(fixtures_path, "r", encoding="utf-8") as f:
+        raw_events = [json.loads(line) for line in f if line.strip()]
+    raw_events.sort(key=lambda e: e.get("ts", 0.0))
+
+    prev_ts = None
+    for raw_event in raw_events:
+        if prev_ts is not None:
+            gap = max(raw_event.get("ts", 0.0) - prev_ts, 0.0) / max(speed, 0.1)
+            await asyncio.sleep(min(gap, 2.0))
+        prev_ts = raw_event.get("ts", 0.0)
+
+        event = dict(raw_event)
+        event["event_id"] = uuid.uuid4().hex
+        event["ts"] = time.time()
+
+        try:
+            verdict = engine.score(event)
+        except Exception:
+            continue
+        event["verdict"] = verdict
+        EVENT_BUFFER.append(event)
+        await observe_and_broadcast(event, verdict)
+
+
+@app.post("/_sentra/replay")
+async def trigger_replay(payload: dict, background_tasks: BackgroundTasks):
+    fixture = payload.get("fixture", "attack_events.jsonl")
+    speed = float(payload.get("speed", 10))
+    fixture_path = os.path.join(FIXTURES_DIR, fixture)
+    if not os.path.exists(fixture_path):
+        return JSONResponse(status_code=404, content={"error": f"Fixture {fixture} not found"})
+    background_tasks.add_task(run_replay, fixture_path, speed)
+    return {"ok": True, "fixture": fixture, "speed": speed}
 
 
 @app.websocket("/_sentra/ws/live")
@@ -636,6 +750,12 @@ async def websocket_endpoint(websocket: WebSocket):
 async def catch_all_proxy(
     path: str, request: Request, background_tasks: BackgroundTasks
 ):
+    # /_sentra/* is the gateway's own control-plane namespace -- an unmatched
+    # path here (e.g. a not-yet-implemented endpoint) is a 404, not upstream API
+    # traffic. It must never be scored/proxied as if it were a real request.
+    if path.startswith("_sentra/") or path == "_sentra":
+        return JSONResponse(status_code=404, content={"error": "Not found"})
+
     event = await build_api_event(request)
     event["identity"] = extract_identity(
         request.headers.get("authorization")
@@ -650,6 +770,7 @@ async def catch_all_proxy(
             and event["identity"].get("token_id")
         ):
             QUARANTINED_TOKENS.add(event["identity"]["token_id"])
+        background_tasks.add_task(observe_and_broadcast, event, verdict)
         return JSONResponse(
             status_code=403,
             content={
@@ -661,6 +782,7 @@ async def catch_all_proxy(
         )
 
     if decision == "CHALLENGE":
+        background_tasks.add_task(observe_and_broadcast, event, verdict)
         return JSONResponse(
             status_code=401,
             content={
@@ -674,6 +796,7 @@ async def catch_all_proxy(
         )
 
     if decision == "THROTTLE":
+        background_tasks.add_task(observe_and_broadcast, event, verdict)
         return JSONResponse(
             status_code=429,
             content={
@@ -701,18 +824,14 @@ async def catch_all_proxy(
             headers=req_headers,
         )
 
-        background_tasks.add_task(
-            engine.observe,
-            event
-            | {
-                "upstream": {
-                    "status": proxy_res.status_code,
-                    "resp_size": len(proxy_res.content),
-                    "latency_ms": duration_ms,
-                }
-            },
-            verdict,
-        )
+        # Mutate in place (not `event | {...}`) so the copy already sitting in
+        # EVENT_BUFFER -- stored by reference -- picks up the real upstream result too.
+        event["upstream"] = {
+            "status": proxy_res.status_code,
+            "resp_size": len(proxy_res.content),
+            "latency_ms": duration_ms,
+        }
+        background_tasks.add_task(observe_and_broadcast, event, verdict)
 
         return Response(
             content=proxy_res.content,

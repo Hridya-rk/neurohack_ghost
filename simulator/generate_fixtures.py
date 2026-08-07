@@ -66,8 +66,11 @@ def generate_all():
         }
         if auth == "none":
             identity["sub"] = None
-            identity["token_valid"] = False
             identity["token_id"] = None
+            # token_valid keeps whatever `valid` the caller passed -- a benign
+            # anonymous hit on a public route (e.g. login) is not the same as a
+            # failed/forged auth attempt (e.g. credential stuffing), and only the
+            # latter should read as token_valid=False.
         
         up_size = rng.randint(100, 5000)
         req_body = 0
@@ -134,7 +137,7 @@ def generate_all():
             # login -> list -> detail -> tx
             evs = []
             ts_sess = ts
-            evs.append(build_event(ts_sess, u, "POST", "/api/v1/auth/login", "/api/v1/auth/login", {}, {}, [], auth="none", valid=False, ip=user_ips[u["id"]], ua=ua))
+            evs.append(build_event(ts_sess, u, "POST", "/api/v1/auth/login", "/api/v1/auth/login", {}, {}, [], auth="none", valid=True, ip=user_ips[u["id"]], ua=ua))
             ts_sess += rng.randint(1, 5)
             evs.append(build_event(ts_sess, u, "GET", "/api/v1/accounts", "/api/v1/accounts", {}, {}, [], ip=user_ips[u["id"]], ua=ua))
             ts_sess += rng.randint(1, 5)
@@ -155,7 +158,7 @@ def generate_all():
             if not accs: continue
             ts_sess = ts
             evs = []
-            evs.append(build_event(ts_sess, u, "POST", "/api/v1/auth/login", "/api/v1/auth/login", {}, {}, [], auth="none", valid=False, ip=user_ips[u["id"]], ua=ua))
+            evs.append(build_event(ts_sess, u, "POST", "/api/v1/auth/login", "/api/v1/auth/login", {}, {}, [], auth="none", valid=True, ip=user_ips[u["id"]], ua=ua))
             for _ in range(sess_events - 1):
                 ts_sess += rng.randint(1, 3)
                 a = rng.choice(accs)

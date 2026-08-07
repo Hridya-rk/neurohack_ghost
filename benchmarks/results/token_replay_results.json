@@ -1,0 +1,161 @@
+{
+  "summary": {
+    "attack": "Token Replay",
+    "total_requests": 15,
+    "unique_ips": 5,
+    "blocked": 10,
+    "throttled": 0
+  },
+  "events": [
+    {
+      "event_id": "df4bbca7925142e2bed82f506a86616f",
+      "ts": 1786124605.4381964,
+      "ip": "10.0.1.50",
+      "path": "/api/v1/accounts",
+      "status": 200,
+      "latency_ms": 39.57,
+      "label": "TOKEN_ANOMALY",
+      "round": 0
+    },
+    {
+      "event_id": "c31426e337844a419d9c7643727567ee",
+      "ts": 1786124605.991757,
+      "ip": "10.0.2.60",
+      "path": "/api/v1/accounts",
+      "status": 200,
+      "latency_ms": 40.09,
+      "label": "TOKEN_ANOMALY",
+      "round": 0
+    },
+    {
+      "event_id": "b75beab5d41d4cb7b6f1c015812ce786",
+      "ts": 1786124606.539493,
+      "ip": "10.0.3.70",
+      "path": "/api/v1/accounts",
+      "status": 200,
+      "latency_ms": 38.63,
+      "label": "TOKEN_ANOMALY",
+      "round": 0
+    },
+    {
+      "event_id": "8ce02e880fe5474b9b7fde28471e7fd5",
+      "ts": 1786124607.0810902,
+      "ip": "10.0.4.80",
+      "path": "/api/v1/accounts",
+      "status": 200,
+      "latency_ms": 33.41,
+      "label": "TOKEN_ANOMALY",
+      "round": 0
+    },
+    {
+      "event_id": "b3a7116c9b7442339e8476beb93e0c83",
+      "ts": 1786124607.6310039,
+      "ip": "10.0.5.90",
+      "path": "/api/v1/accounts",
+      "status": 200,
+      "latency_ms": 38.95,
+      "label": "TOKEN_ANOMALY",
+      "round": 0
+    },
+    {
+      "event_id": "41e21cde99684ae186b41e8b2b1c8e6f",
+      "ts": 1786124608.1440775,
+      "ip": "10.0.1.50",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 10.72,
+      "label": "TOKEN_ANOMALY",
+      "round": 1
+    },
+    {
+      "event_id": "01edb7c361484d24ba5e14d7a4d03234",
+      "ts": 1786124608.6635902,
+      "ip": "10.0.2.60",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 11.48,
+      "label": "TOKEN_ANOMALY",
+      "round": 1
+    },
+    {
+      "event_id": "26aed22b8ac044b3a4bf72df8d6ab9a9",
+      "ts": 1786124609.1790087,
+      "ip": "10.0.3.70",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 12.77,
+      "label": "TOKEN_ANOMALY",
+      "round": 1
+    },
+    {
+      "event_id": "79912ae33f784031951e7d80d0ef9f0b",
+      "ts": 1786124609.7009273,
+      "ip": "10.0.4.80",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 21.43,
+      "label": "TOKEN_ANOMALY",
+      "round": 1
+    },
+    {
+      "event_id": "793790bb41144854b151f1b51ec9fad4",
+      "ts": 1786124610.2199063,
+      "ip": "10.0.5.90",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 10.03,
+      "label": "TOKEN_ANOMALY",
+      "round": 1
+    },
+    {
+      "event_id": "13097e4d97be4d6c96dbcc2c9b183ea2",
+      "ts": 1786124610.7392845,
+      "ip": "10.0.1.50",
+      "path": "/api/v1/users/user_007/profile",
+      "status": 403,
+      "latency_ms": 11.83,
+      "label": "TOKEN_ANOMALY",
+      "round": 2
+    },
+    {
+      "event_id": "ca98921578004a4d9f2503855dc86f88",
+      "ts": 1786124611.2532833,
+      "ip": "10.0.2.60",
+      "path": "/api/v1/users/user_007/profile",
+      "status": 403,
+      "latency_ms": 11.8,
+      "label": "TOKEN_ANOMALY",
+      "round": 2
+    },
+    {
+      "event_id": "46777deb9cf243b6a0bb2ad630d9abd6",
+      "ts": 1786124611.7697277,
+      "ip": "10.0.3.70",
+      "path": "/api/v1/users/user_007/profile",
+      "status": 403,
+      "latency_ms": 12.23,
+      "label": "TOKEN_ANOMALY",
+      "round": 2
+    },
+    {
+      "event_id": "9d6d7b1360874524986aede564e005a5",
+      "ts": 1786124612.2845578,
+      "ip": "10.0.4.80",
+      "path": "/api/v1/users/user_007/profile",
+      "status": 403,
+      "latency_ms": 10.77,
+      "label": "TOKEN_ANOMALY",
+      "round": 2
+    },
+    {
+      "event_id": "7e63c1abffb94f8da2f7e25444480870",
+      "ts": 1786124612.7998374,
+      "ip": "10.0.5.90",
+      "path": "/api/v1/users/user_007/profile",
+      "status": 403,
+      "latency_ms": 11.46,
+      "label": "TOKEN_ANOMALY",
+      "round": 2
+    }
+  ]
+}

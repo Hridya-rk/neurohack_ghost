@@ -1,0 +1,1 @@
+{"rps":0.8863325920945851,"total_requests":166,"blocked":161,"challenged":1,"throttled":0,"incidents_open":1,"p50_ms":2.3,"p95_ms":3.21,"p99_ms":3.62,"decisions":{"ALLOW":4,"BLOCK":161,"CHALLENGE":1,"THROTTLE":0},"labels":{"TOKEN_ANOMALY":166,"BOLA":128,"BFLA":140,"SEQUENCE_ANOMALY":3,"RATE_ABUSE":6,"ENUMERATION":111,"MASS_ASSIGNMENT":21,"UNAUTHENTICATED":3}}

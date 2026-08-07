@@ -125,14 +125,18 @@ async def run_mixed(target: str, rate: float, duration: int, output_dir: str | N
     print(f"  Target: {target} | Rate: {rate} req/s | Duration: {duration}s")
     print(f"{'#'*70}\n")
 
-    # Schedule attacks at specific timestamps
+    # Schedule attacks at specific timestamps. credential_stuffing runs last --
+    # it hammers /api/v1/auth/login from this same client IP, and the credential-abuse
+    # detector keeps that IP under suspicion for a window afterward. Any login-based
+    # scenario (token_replay, data_exposure) scheduled soon after it would get its own
+    # legitimate login step-up-challenged as collateral.
     attack_schedule = [
         (5, "bola"),           # Start BOLA at T+5s
         (15, "bfla"),          # BFLA at T+15s
         (25, "jwt"),           # JWT attacks at T+25s
-        (35, "credential_stuffing"),  # Cred stuffing at T+35s
-        (45, "token_replay"),  # Token replay at T+45s
-        (55, "data_exposure"), # Data exposure at T+55s
+        (35, "token_replay"),  # Token replay at T+35s
+        (45, "data_exposure"), # Data exposure at T+45s
+        (55, "credential_stuffing"),  # Cred stuffing at T+55s (last -- see note above)
     ]
 
     results = {"attacks": {}, "timeline": []}

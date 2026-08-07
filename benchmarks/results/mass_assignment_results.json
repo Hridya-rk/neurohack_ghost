@@ -1,0 +1,438 @@
+{
+  "summary": {
+    "attack": "Mass Assignment",
+    "total_requests": 32,
+    "self_escalation_attempts": 8,
+    "cross_user_attempts": 24
+  },
+  "events": [
+    {
+      "event_id": "d5fa8397f73842fc9bc61ed907270f41",
+      "ts": 1786124749.7210836,
+      "target_user": "user_020",
+      "body_keys": [
+        "role",
+        "email"
+      ],
+      "status": 200,
+      "latency_ms": 25.02,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": true
+    },
+    {
+      "event_id": "76eccf8d99454fd2821dca9b6177df02",
+      "ts": 1786124750.0622218,
+      "target_user": "user_020",
+      "body_keys": [
+        "roles",
+        "is_admin"
+      ],
+      "status": 200,
+      "latency_ms": 30.11,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": true
+    },
+    {
+      "event_id": "014758da38ed42ff935e91d3506f2aa8",
+      "ts": 1786124750.3977404,
+      "target_user": "user_020",
+      "body_keys": [
+        "balance",
+        "credit_limit"
+      ],
+      "status": 200,
+      "latency_ms": 30.8,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": true
+    },
+    {
+      "event_id": "f86630bc8f6841a48ff98b9e3c30fb90",
+      "ts": 1786124750.7309875,
+      "target_user": "user_020",
+      "body_keys": [
+        "tenant",
+        "role"
+      ],
+      "status": 200,
+      "latency_ms": 30.35,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": true
+    },
+    {
+      "event_id": "5ca3d506788841c08c203adf13096852",
+      "ts": 1786124751.0628903,
+      "target_user": "user_020",
+      "body_keys": [
+        "password_hash",
+        "mfa_enabled"
+      ],
+      "status": 200,
+      "latency_ms": 28.55,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": true
+    },
+    {
+      "event_id": "697b9cea28d04aa683b36251c6a98c78",
+      "ts": 1786124751.396273,
+      "target_user": "user_020",
+      "body_keys": [
+        "email",
+        "role",
+        "scopes"
+      ],
+      "status": 200,
+      "latency_ms": 29.73,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": true
+    },
+    {
+      "event_id": "ee337696ad5344eeb793e3c80bbf8a6f",
+      "ts": 1786124751.7321787,
+      "target_user": "user_020",
+      "body_keys": [
+        "verified",
+        "kyc_status",
+        "role"
+      ],
+      "status": 200,
+      "latency_ms": 32.42,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": true
+    },
+    {
+      "event_id": "e8b46ae510c8423685013fc01c35af3a",
+      "ts": 1786124752.0669987,
+      "target_user": "user_020",
+      "body_keys": [
+        "account_type",
+        "fee_waiver",
+        "balance"
+      ],
+      "status": 200,
+      "latency_ms": 25.77,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": true
+    },
+    {
+      "event_id": "53fabe0edfcc4946b6149aef3b838aaa",
+      "ts": 1786124752.3936076,
+      "target_user": "user_001",
+      "body_keys": [
+        "role",
+        "email"
+      ],
+      "status": 200,
+      "latency_ms": 24.51,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "fba8328387fe4800b164a19239b93d49",
+      "ts": 1786124752.732029,
+      "target_user": "user_001",
+      "body_keys": [
+        "roles",
+        "is_admin"
+      ],
+      "status": 200,
+      "latency_ms": 35.29,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "3faefda86ee040ee9a0736a000dbfb85",
+      "ts": 1786124753.062454,
+      "target_user": "user_001",
+      "body_keys": [
+        "balance",
+        "credit_limit"
+      ],
+      "status": 200,
+      "latency_ms": 23.62,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "5ff631ce8a674b2faa30d4539a5e6883",
+      "ts": 1786124753.3913534,
+      "target_user": "user_001",
+      "body_keys": [
+        "tenant",
+        "role"
+      ],
+      "status": 200,
+      "latency_ms": 23.73,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "b7d8f03f1cf74570ae7ed8378092f3a3",
+      "ts": 1786124753.7332375,
+      "target_user": "user_001",
+      "body_keys": [
+        "password_hash",
+        "mfa_enabled"
+      ],
+      "status": 200,
+      "latency_ms": 34.11,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "4b79867de5b6469890cd34f71399b14c",
+      "ts": 1786124754.0710595,
+      "target_user": "user_001",
+      "body_keys": [
+        "email",
+        "role",
+        "scopes"
+      ],
+      "status": 200,
+      "latency_ms": 35.1,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "9ec48ab8a71a4d5c924b3c5af9a2c21c",
+      "ts": 1786124754.4160216,
+      "target_user": "user_001",
+      "body_keys": [
+        "verified",
+        "kyc_status",
+        "role"
+      ],
+      "status": 200,
+      "latency_ms": 31.42,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "6c87b2fb34b54affbdcf4e6475cc651f",
+      "ts": 1786124754.7482877,
+      "target_user": "user_001",
+      "body_keys": [
+        "account_type",
+        "fee_waiver",
+        "balance"
+      ],
+      "status": 200,
+      "latency_ms": 29.63,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "c3c9c8cadb5f47628b4b9866b71b3a7a",
+      "ts": 1786124755.084964,
+      "target_user": "user_002",
+      "body_keys": [
+        "role",
+        "email"
+      ],
+      "status": 200,
+      "latency_ms": 34.26,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "f5ccfde1014d4c70a3b9205e9c8ca7a8",
+      "ts": 1786124755.4221315,
+      "target_user": "user_002",
+      "body_keys": [
+        "roles",
+        "is_admin"
+      ],
+      "status": 200,
+      "latency_ms": 35.08,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "05e69c5b9bc94e67877563b6a568663d",
+      "ts": 1786124755.7697458,
+      "target_user": "user_002",
+      "body_keys": [
+        "balance",
+        "credit_limit"
+      ],
+      "status": 200,
+      "latency_ms": 37.17,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "f7bb469acd2f4aa280eb47f2a735ee6e",
+      "ts": 1786124756.1007333,
+      "target_user": "user_002",
+      "body_keys": [
+        "tenant",
+        "role"
+      ],
+      "status": 200,
+      "latency_ms": 26.43,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "dcee366adf384e299de7e4feb8e1874b",
+      "ts": 1786124756.441987,
+      "target_user": "user_002",
+      "body_keys": [
+        "password_hash",
+        "mfa_enabled"
+      ],
+      "status": 200,
+      "latency_ms": 39.92,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "c1390bdb293a43b685eaca03038acfbd",
+      "ts": 1786124756.7745287,
+      "target_user": "user_002",
+      "body_keys": [
+        "email",
+        "role",
+        "scopes"
+      ],
+      "status": 200,
+      "latency_ms": 28.96,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "86adc9ff90eb49489d0fb36d3270fe82",
+      "ts": 1786124757.1161566,
+      "target_user": "user_002",
+      "body_keys": [
+        "verified",
+        "kyc_status",
+        "role"
+      ],
+      "status": 200,
+      "latency_ms": 26.84,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "bbe51b2a10ec425090d69300cc52a306",
+      "ts": 1786124757.4467075,
+      "target_user": "user_002",
+      "body_keys": [
+        "account_type",
+        "fee_waiver",
+        "balance"
+      ],
+      "status": 200,
+      "latency_ms": 29.25,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "fc00200fd9ca4f85b16f516c17e61127",
+      "ts": 1786124757.779286,
+      "target_user": "user_003",
+      "body_keys": [
+        "role",
+        "email"
+      ],
+      "status": 200,
+      "latency_ms": 32.33,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "4111b44c33444532ae9173f80308fb0d",
+      "ts": 1786124758.1168394,
+      "target_user": "user_003",
+      "body_keys": [
+        "roles",
+        "is_admin"
+      ],
+      "status": 200,
+      "latency_ms": 25.47,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "bccfa82832ee487da7607f8396d9fe73",
+      "ts": 1786124758.4502692,
+      "target_user": "user_003",
+      "body_keys": [
+        "balance",
+        "credit_limit"
+      ],
+      "status": 200,
+      "latency_ms": 33.06,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "2b82444a45c14de295372df79fec1d2e",
+      "ts": 1786124758.7914453,
+      "target_user": "user_003",
+      "body_keys": [
+        "tenant",
+        "role"
+      ],
+      "status": 200,
+      "latency_ms": 32.17,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "8e91930cca9742adaf937386ccf4695c",
+      "ts": 1786124759.1263702,
+      "target_user": "user_003",
+      "body_keys": [
+        "password_hash",
+        "mfa_enabled"
+      ],
+      "status": 200,
+      "latency_ms": 23.18,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "e45493c93c84471c9f873f0fafb62473",
+      "ts": 1786124759.4585834,
+      "target_user": "user_003",
+      "body_keys": [
+        "email",
+        "role",
+        "scopes"
+      ],
+      "status": 200,
+      "latency_ms": 25.78,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "122b43cd22c6478992ae5641c8425b2a",
+      "ts": 1786124759.7992558,
+      "target_user": "user_003",
+      "body_keys": [
+        "verified",
+        "kyc_status",
+        "role"
+      ],
+      "status": 200,
+      "latency_ms": 33.03,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    },
+    {
+      "event_id": "42b6681a4f2e41ff901aa098904f9533",
+      "ts": 1786124760.1457481,
+      "target_user": "user_003",
+      "body_keys": [
+        "account_type",
+        "fee_waiver",
+        "balance"
+      ],
+      "status": 200,
+      "latency_ms": 29.85,
+      "label": "MASS_ASSIGNMENT",
+      "self_target": false
+    }
+  ]
+}

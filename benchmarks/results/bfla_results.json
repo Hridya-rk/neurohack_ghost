@@ -1,0 +1,286 @@
+{
+  "summary": {
+    "attack": "BFLA Escalation",
+    "total_requests": 26,
+    "blocked_403": 26,
+    "succeeded": 0
+  },
+  "events": [
+    {
+      "event_id": "471a991891f84d1c9cd366deb2b4a2fa",
+      "ts": 1786124526.61832,
+      "path": "/api/v1/admin/users",
+      "method": "GET",
+      "status": 403,
+      "latency_ms": 11.06,
+      "label": "BFLA"
+    },
+    {
+      "event_id": "1744682d790447e1927abdd336387d36",
+      "ts": 1786124526.9638426,
+      "path": "/api/v1/admin/users",
+      "method": "GET",
+      "status": 403,
+      "latency_ms": 10.52,
+      "label": "BFLA"
+    },
+    {
+      "event_id": "d6b9f1ec7dc347dcaa50fce65561f722",
+      "ts": 1786124527.327203,
+      "path": "/api/v1/admin/users",
+      "method": "GET",
+      "status": 403,
+      "latency_ms": 15.84,
+      "label": "BFLA"
+    },
+    {
+      "event_id": "a0a3f32e24ff4534bcba9c18c6b7baae",
+      "ts": 1786124527.6810203,
+      "path": "/api/v1/admin/users",
+      "method": "GET",
+      "status": 403,
+      "latency_ms": 10.89,
+      "label": "BFLA"
+    },
+    {
+      "event_id": "be9945e2beb749be827b676109199e26",
+      "ts": 1786124528.041272,
+      "path": "/api/v1/admin/users",
+      "method": "GET",
+      "status": 403,
+      "latency_ms": 13.31,
+      "label": "BFLA"
+    },
+    {
+      "event_id": "12052fc1b64d48b58de9f44e1733a295",
+      "ts": 1786124528.399324,
+      "path": "/api/v1/admin/users/user_001/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 11.14,
+      "label": "BFLA",
+      "target_user": "user_001",
+      "attempted_role": "admin"
+    },
+    {
+      "event_id": "70cc3dbe32464870b683617c2d5bbfe3",
+      "ts": 1786124528.7603323,
+      "path": "/api/v1/admin/users/user_001/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 14.12,
+      "label": "BFLA",
+      "target_user": "user_001",
+      "attempted_role": "support"
+    },
+    {
+      "event_id": "5c6c7512661345148b29e663865e23e6",
+      "ts": 1786124529.1152453,
+      "path": "/api/v1/admin/users/user_002/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 9.03,
+      "label": "BFLA",
+      "target_user": "user_002",
+      "attempted_role": "admin"
+    },
+    {
+      "event_id": "1d51a04d90d047959dd66836aa0757a0",
+      "ts": 1786124529.4754367,
+      "path": "/api/v1/admin/users/user_002/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 12.35,
+      "label": "BFLA",
+      "target_user": "user_002",
+      "attempted_role": "support"
+    },
+    {
+      "event_id": "0d9c55aa989e4211a71f6bd1b936bd80",
+      "ts": 1786124529.8334308,
+      "path": "/api/v1/admin/users/user_003/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 9.7,
+      "label": "BFLA",
+      "target_user": "user_003",
+      "attempted_role": "admin"
+    },
+    {
+      "event_id": "27994f5df8694974a4346ed44e7eaa30",
+      "ts": 1786124530.195553,
+      "path": "/api/v1/admin/users/user_003/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 14.17,
+      "label": "BFLA",
+      "target_user": "user_003",
+      "attempted_role": "support"
+    },
+    {
+      "event_id": "176d79b5b1994ff3a187e3ff0f49e6e2",
+      "ts": 1786124530.553555,
+      "path": "/api/v1/admin/users/user_004/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 11.34,
+      "label": "BFLA",
+      "target_user": "user_004",
+      "attempted_role": "admin"
+    },
+    {
+      "event_id": "cf4b5e6f1898406b9facd17e2c8ede44",
+      "ts": 1786124530.9133382,
+      "path": "/api/v1/admin/users/user_004/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 11.53,
+      "label": "BFLA",
+      "target_user": "user_004",
+      "attempted_role": "support"
+    },
+    {
+      "event_id": "01e5ed85fc274402a9705df780eb9e7c",
+      "ts": 1786124531.2710073,
+      "path": "/api/v1/admin/users/user_005/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 11.54,
+      "label": "BFLA",
+      "target_user": "user_005",
+      "attempted_role": "admin"
+    },
+    {
+      "event_id": "a1ec2044e9e44a05ba645f340585193a",
+      "ts": 1786124531.6150126,
+      "path": "/api/v1/admin/users/user_005/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 9.74,
+      "label": "BFLA",
+      "target_user": "user_005",
+      "attempted_role": "support"
+    },
+    {
+      "event_id": "7d075bdaebe84e42be13720d4c2e0c61",
+      "ts": 1786124531.9769256,
+      "path": "/api/v1/admin/users/user_006/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 13.18,
+      "label": "BFLA",
+      "target_user": "user_006",
+      "attempted_role": "admin"
+    },
+    {
+      "event_id": "4307438fe2aa4999b653897457b2b57b",
+      "ts": 1786124532.3316026,
+      "path": "/api/v1/admin/users/user_006/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 8.99,
+      "label": "BFLA",
+      "target_user": "user_006",
+      "attempted_role": "support"
+    },
+    {
+      "event_id": "114aecedece44587a004146796179e3f",
+      "ts": 1786124532.6801136,
+      "path": "/api/v1/admin/users/user_007/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 12.96,
+      "label": "BFLA",
+      "target_user": "user_007",
+      "attempted_role": "admin"
+    },
+    {
+      "event_id": "88d8bb3ee3844a0faf081795c2472b0d",
+      "ts": 1786124533.0377803,
+      "path": "/api/v1/admin/users/user_007/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 11.32,
+      "label": "BFLA",
+      "target_user": "user_007",
+      "attempted_role": "support"
+    },
+    {
+      "event_id": "aed8f483afb54c7c9cbda17c475bd258",
+      "ts": 1786124533.3814042,
+      "path": "/api/v1/admin/users/user_008/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 9.54,
+      "label": "BFLA",
+      "target_user": "user_008",
+      "attempted_role": "admin"
+    },
+    {
+      "event_id": "27d5bb136dfb4437a2bb0605edb3d721",
+      "ts": 1786124533.7296197,
+      "path": "/api/v1/admin/users/user_008/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 13.83,
+      "label": "BFLA",
+      "target_user": "user_008",
+      "attempted_role": "support"
+    },
+    {
+      "event_id": "4108b82c931b4037940bc9bcecc02b6d",
+      "ts": 1786124534.0850315,
+      "path": "/api/v1/admin/users/user_009/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 10.37,
+      "label": "BFLA",
+      "target_user": "user_009",
+      "attempted_role": "admin"
+    },
+    {
+      "event_id": "cb21698d183047ffa5823693c086a6dc",
+      "ts": 1786124534.4310498,
+      "path": "/api/v1/admin/users/user_009/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 9.51,
+      "label": "BFLA",
+      "target_user": "user_009",
+      "attempted_role": "support"
+    },
+    {
+      "event_id": "74cfb4502f284b5cbc5cbed371f38b23",
+      "ts": 1786124534.7931514,
+      "path": "/api/v1/admin/users/user_010/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 12.52,
+      "label": "BFLA",
+      "target_user": "user_010",
+      "attempted_role": "admin"
+    },
+    {
+      "event_id": "24a9ce1efeaf43ce96212831552ee53c",
+      "ts": 1786124535.1522741,
+      "path": "/api/v1/admin/users/user_010/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 10.39,
+      "label": "BFLA",
+      "target_user": "user_010",
+      "attempted_role": "support"
+    },
+    {
+      "event_id": "b168b079ff7a4fe694ce2e672c1af19b",
+      "ts": 1786124535.5119116,
+      "path": "/api/v1/admin/users/user_010/role",
+      "method": "POST",
+      "status": 403,
+      "latency_ms": 11.26,
+      "label": "BFLA",
+      "target_user": "user_010",
+      "attempted_role": "admin"
+    }
+  ]
+}

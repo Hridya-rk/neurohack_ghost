@@ -1,0 +1,251 @@
+{
+  "summary": {
+    "attack": "JWT Attacks",
+    "variants_tested": 8,
+    "total_requests": 24,
+    "rejected": 24,
+    "accepted_incorrectly": 0
+  },
+  "events": [
+    {
+      "event_id": "29167e26e3f541958ecb51bfedf67134",
+      "ts": 1786124553.225688,
+      "attack": "alg_none",
+      "method": "GET",
+      "path": "/api/v1/accounts",
+      "status": 403,
+      "latency_ms": 11.12,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "21c0e23dddb7406d88b1f3eeb677ba16",
+      "ts": 1786124553.449628,
+      "attack": "alg_none",
+      "method": "GET",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 10.91,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "298b1b9d74c5465baeb019659f3d9984",
+      "ts": 1786124553.6684685,
+      "attack": "alg_none",
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 403,
+      "latency_ms": 11.04,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "c02bdec13f1b43179f25bb5d2cb783d0",
+      "ts": 1786124553.8859117,
+      "attack": "alg_none_admin",
+      "method": "GET",
+      "path": "/api/v1/accounts",
+      "status": 403,
+      "latency_ms": 10.63,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "c40f5fa910be4560921828a263a5f7af",
+      "ts": 1786124554.1031284,
+      "attack": "alg_none_admin",
+      "method": "GET",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 10.07,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "9f4e877654164a23977e79e25da155a8",
+      "ts": 1786124554.3233905,
+      "attack": "alg_none_admin",
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 403,
+      "latency_ms": 11.95,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "587e7e13b8524bc7bcd31b925f814a58",
+      "ts": 1786124554.541916,
+      "attack": "tampered_payload",
+      "method": "GET",
+      "path": "/api/v1/accounts",
+      "status": 403,
+      "latency_ms": 12.3,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "0e579785869e4e95a17e430ecf7a3eb2",
+      "ts": 1786124554.7605078,
+      "attack": "tampered_payload",
+      "method": "GET",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 13.7,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "7ba7d63ef7ba4fd39506a87ddb2f490e",
+      "ts": 1786124554.978098,
+      "attack": "tampered_payload",
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 403,
+      "latency_ms": 12.78,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "cecf863f9a7c4daa889ae4579e97e3c3",
+      "ts": 1786124555.1964397,
+      "attack": "expired_token",
+      "method": "GET",
+      "path": "/api/v1/accounts",
+      "status": 403,
+      "latency_ms": 12.22,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "32000fcb06f044e69ee6017aee2ea80d",
+      "ts": 1786124555.415966,
+      "attack": "expired_token",
+      "method": "GET",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 13.9,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "f55e79b19e5b4c51b8cc92bdc208e4ba",
+      "ts": 1786124555.6305647,
+      "attack": "expired_token",
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 403,
+      "latency_ms": 9.95,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "b874afae40124a1ba329e433cc5d8ab4",
+      "ts": 1786124555.8496392,
+      "attack": "stripped_signature",
+      "method": "GET",
+      "path": "/api/v1/accounts",
+      "status": 403,
+      "latency_ms": 11.66,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "513e2cb4665340a488ae9d79513cd595",
+      "ts": 1786124556.0662992,
+      "attack": "stripped_signature",
+      "method": "GET",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 8.9,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "037b3e760b134f03ab0914d80097cef6",
+      "ts": 1786124556.2862148,
+      "attack": "stripped_signature",
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 403,
+      "latency_ms": 11.41,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "bcffc491c05b414e919efecd5e2d2f03",
+      "ts": 1786124556.5064929,
+      "attack": "empty_token",
+      "method": "GET",
+      "path": "/api/v1/accounts",
+      "status": 403,
+      "latency_ms": 12.57,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "4fda95bfd21c49d1a5a5d4255b6be1c2",
+      "ts": 1786124556.7257733,
+      "attack": "empty_token",
+      "method": "GET",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 401,
+      "latency_ms": 11.12,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "d13555781dab4409806af21adb59dde0",
+      "ts": 1786124556.9420958,
+      "attack": "empty_token",
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 403,
+      "latency_ms": 10.54,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "5a887c8ef5824feca1f0f069d5fc0470",
+      "ts": 1786124557.1620195,
+      "attack": "garbage_token",
+      "method": "GET",
+      "path": "/api/v1/accounts",
+      "status": 403,
+      "latency_ms": 12.93,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "733ac46bb79d4c1f869986796537b710",
+      "ts": 1786124557.3776095,
+      "attack": "garbage_token",
+      "method": "GET",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 10.14,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "1a2c12d3a51c47d2b377c984053063ae",
+      "ts": 1786124557.5964532,
+      "attack": "garbage_token",
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 403,
+      "latency_ms": 10.67,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "b5acb367ae104f9ea2cf1c2c3c42d493",
+      "ts": 1786124557.8114073,
+      "attack": "missing_header",
+      "method": "GET",
+      "path": "/api/v1/accounts",
+      "status": 403,
+      "latency_ms": 13.54,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "b13142f0bb2c4e81a6cac3f70af8dda5",
+      "ts": 1786124558.0269563,
+      "attack": "missing_header",
+      "method": "GET",
+      "path": "/api/v1/accounts/1001/transactions",
+      "status": 403,
+      "latency_ms": 10.83,
+      "label": "TOKEN_ANOMALY"
+    },
+    {
+      "event_id": "6d285d1b22e34bad9fe1966293f1bc65",
+      "ts": 1786124558.245336,
+      "attack": "missing_header",
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 403,
+      "latency_ms": 10.52,
+      "label": "TOKEN_ANOMALY"
+    }
+  ]
+}

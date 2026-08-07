@@ -1,6 +1,6 @@
 [
   {
-    "incident_id": "5752d1d7ff62fdfd1923685bd2493e92",
+    "incident_id": "4e68217453c6a689eab1d41ef063e0ec",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -9,14 +9,14 @@
     },
     "category": "BOLA",
     "severity": "CRITICAL",
-    "risk_score": 0.9400709613887986,
+    "risk_score": 0.7370435164519742,
     "event_count": 100,
     "event_ids": [
-      "3dc5a8447a902296ccebccda3e3ccaaa",
-      "9b15862da975750bb148499d85d01a75",
-      "4def33d368dcbb83d2a58424f1383d43",
-      "02468d9ffc165eb6c74fce0e94b3994d",
-      "686604b24dbb72302ac6d2495775e892"
+      "814cd574e030d1402d96729bf95677b3",
+      "42d29eab19de249b6683c7d367b99f73",
+      "c02d56ebdc1cac6cbbd2b1c432ec18d4",
+      "453cb9f322e05270480feaacf6d3659f",
+      "09282c79b823826ed6feb8c955ad6981"
     ],
     "owasp": [
       "API1"
@@ -30,7 +30,7 @@
     "status": "OPEN"
   },
   {
-    "incident_id": "7b1a3235c8cacd51fa0eadc537ed380a",
+    "incident_id": "90d7c41adf7ad2a02f09b84e6a13a3b3",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -39,14 +39,14 @@
     },
     "category": "BFLA",
     "severity": "CRITICAL",
-    "risk_score": 0.5864103144750556,
+    "risk_score": 0.5954773515223977,
     "event_count": 100,
     "event_ids": [
-      "2bd0c7e7b9f0de899bfffe024630eb93",
-      "d0b82c6d821cbc42dcd0cc1714cdfa86",
-      "01a42e6bc41af3f69ea15d3c647a2f66",
-      "c92e3e739f01a6ce80071f342f8c2b70",
-      "c5a872f76106a0e234feb470deacd992"
+      "5b730ef3ceca81be2637d5731854f23d",
+      "4f80dff4b5d0616e2fccce3e40cea431",
+      "465c813adfe7b53c840d39edc9c85349",
+      "4d0ac113a39ee6ffb9004e8a1ec10c90",
+      "a48b4b2fb0d81906c750669b9788c212"
     ],
     "owasp": [
       "API1"
@@ -60,7 +60,7 @@
     "status": "OPEN"
   },
   {
-    "incident_id": "8c1ef13261d89659ba1658cc7414044a",
+    "incident_id": "5968994bd63b38ba123d544bc583fde4",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -69,14 +69,14 @@
     },
     "category": "TOKEN_ANOMALY",
     "severity": "CRITICAL",
-    "risk_score": 0.7721769347072043,
+    "risk_score": 0.7729902589522755,
     "event_count": 100,
     "event_ids": [
-      "3556bd3f3a247a0460bc2b7d98cbd604",
-      "85962ceb3bcdfe9d444d76d855605702",
-      "3db465d37c1adaa156c92f00612cb3e3",
-      "af2235efedb6acc74d4ec54dc222b998",
-      "77d8c91d028a3c2c62192a44e00fd71c"
+      "982f3f9adb93f1622614995f55577995",
+      "673e8b8625eae8b22040417c4ac4231d",
+      "d3cffa17fb46238291c526c399651f4c",
+      "4633f30dd048370094d5cc05a3363f20",
+      "76c94d7123dd5bd41e8ad850302dc14e"
     ],
     "owasp": [
       "API1"
@@ -90,7 +90,7 @@
     "status": "OPEN"
   },
   {
-    "incident_id": "bc608627d2bc47a3067e2286109b210c",
+    "incident_id": "5ba35f1938c7b9c4ae945dc26fa38ea9",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -99,14 +99,14 @@
     },
     "category": "CREDENTIAL_ABUSE",
     "severity": "HIGH",
-    "risk_score": 0.6354316207109025,
+    "risk_score": 0.9394433965626495,
     "event_count": 100,
     "event_ids": [
-      "1c50f18ecac795a78e5cb0bd95eb0f97",
-      "51a84b5479dbd3e2a8e8e8775c6ae285",
-      "a398fdc652fe063fd769651fbacbed64",
-      "d59a83976c950576fd99a792ace66ed5",
-      "9988afcc2eccc6aa31d7b422f1ec2d2b"
+      "3dcfdafd2994ac7e4c2da7377c43b408",
+      "1e20d488fb424355ddffb55ea326ada2",
+      "7ac0c1a127020b8ffd69a24184ea2eef",
+      "06d8aed4a6b6bad6124e1daf306bf36c",
+      "24c672fb8310e2a5f6584df385e7485c"
     ],
     "owasp": [
       "API1"
@@ -120,7 +120,7 @@
     "status": "OPEN"
   },
   {
-    "incident_id": "42e3343f1e554e01171408c5a99e9d7f",
+    "incident_id": "431ffefcafe9fd2ae12b7184ec5ab162",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -129,14 +129,14 @@
     },
     "category": "RATE_ABUSE",
     "severity": "HIGH",
-    "risk_score": 0.668836895946917,
+    "risk_score": 0.6809903647931758,
     "event_count": 100,
     "event_ids": [
-      "c331afcb7497906f74e236579826bef0",
-      "6bf1cc81c6968b22e27062bab7320b22",
-      "9f16cda78675358570926f0bf92e1e6d",
-      "6ac3cbb4b0d4f3487f2150df886dbeaf",
-      "74ec0e291b248b059185914f926ca2cb"
+      "1b861954b233e98fb11e5e49433091dc",
+      "4dd2051f256cf1bd3b0151d9db18ee91",
+      "74f115508dc79255e93dbb10a6026cf4",
+      "ef7b5fe4a77131c34fd396a61afd4b5d",
+      "6fd892b5ab1849197fe0bd765dc08cf3"
     ],
     "owasp": [
       "API1"
@@ -150,7 +150,7 @@
     "status": "OPEN"
   },
   {
-    "incident_id": "e5d7163151f1db3ffa61edfe3c2da5d4",
+    "incident_id": "a5061422a37e020046f29014012648ca",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -159,14 +159,14 @@
     },
     "category": "EXCESSIVE_DATA_EXPOSURE",
     "severity": "HIGH",
-    "risk_score": 0.717026926276147,
+    "risk_score": 0.6011246529378249,
     "event_count": 100,
     "event_ids": [
-      "8c488826c375e62328f2251a5d9bcc46",
-      "d1501e9ce100a5ebf920a2ef91fa39cc",
-      "448e4fbf4b0e96497e9296095406e66e",
-      "dfb24f97093ab38c06b044d3f64792e4",
-      "03b70884a33877e207f79239cb7d8b58"
+      "c41505ed28b17a3ca1e1390cf51cfa8c",
+      "9bc1710f3e97a3b792406472f712affc",
+      "20e959188eb2783fb273491ad590163e",
+      "d38cce02c5f599d4994ddd912848e847",
+      "87bf236da5d59c9bd423622a4267bb67"
     ],
     "owasp": [
       "API1"
@@ -180,7 +180,7 @@
     "status": "OPEN"
   },
   {
-    "incident_id": "fe9f1620c44f460236972306afa242af",
+    "incident_id": "3f4736fca608e19ac7701ba7bdde2c6d",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -189,14 +189,14 @@
     },
     "category": "SCRAPING",
     "severity": "HIGH",
-    "risk_score": 0.9395921359289678,
+    "risk_score": 0.9598042039544995,
     "event_count": 100,
     "event_ids": [
-      "4236a28b9a2909d7d4b12861ce486d84",
-      "fede917b2f7fa5d141f0b4c2b78d012e",
-      "24e438dbda4da1d5616142092d4ed239",
-      "c679e12a54f571effb699cd26a626318",
-      "2419c747c52777d49f87e83f346933ac"
+      "5de72a058d4d151e05ac97cc5ce380c8",
+      "de70e6216106b9025298d622a27b6788",
+      "4730ded05b582227f72f665b1926c906",
+      "fb08141dbef2d9569f7917ae33d060a2",
+      "4b629600fd320050798871562fb08a9a"
     ],
     "owasp": [
       "API1"
@@ -210,7 +210,7 @@
     "status": "OPEN"
   },
   {
-    "incident_id": "d50b485c31c10aa1e8547d55c65fcddf",
+    "incident_id": "28b2699d01c969fb0c7615bb822f8261",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -219,14 +219,14 @@
     },
     "category": "ENUMERATION",
     "severity": "MEDIUM",
-    "risk_score": 0.6717130730924066,
+    "risk_score": 0.7916845845076216,
     "event_count": 100,
     "event_ids": [
-      "b072059dbafad38fb10bb622e1b79320",
-      "43ae1d10b66971af59059aa1c9dc826c",
-      "6d8d3ce493e470e35dadf17f427ee8ca",
-      "2001a32d6a98c36702910fe42e23c131",
-      "00addff2fd9974aa82278c269b7baec8"
+      "20645bfe4220d034447879d819883479",
+      "748b26c7a0356d4b0f77b5c048527824",
+      "62493a010047ea65c1ec30743879b9b6",
+      "7eba4fc2d566523a20ae02c66e1f565b",
+      "b3954a15744177243924cfacfee343e9"
     ],
     "owasp": [
       "API1"
@@ -240,7 +240,7 @@
     "status": "OPEN"
   },
   {
-    "incident_id": "351d29521e74b10ea1c12bef98950530",
+    "incident_id": "868d51759c5c6d6aadaa52b218521416",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -249,14 +249,14 @@
     },
     "category": "MASS_ASSIGNMENT",
     "severity": "MEDIUM",
-    "risk_score": 0.5854375597564232,
+    "risk_score": 0.5883626621388753,
     "event_count": 100,
     "event_ids": [
-      "81527a065001327cd4cbd32d40b38cfd",
-      "6216b9e9d0a8e47c0754f312249dc986",
-      "aec5d2085f30dfc3f259d19613222f87",
-      "22ba93415a8942d691541bdd72ff5d6b",
-      "a03e59a6d71a45cfbe2559994ff790e4"
+      "ce10686a7fbf753b1cb6ad525b57dc10",
+      "a60b546a6b0acca74312401c9d440ea1",
+      "928ffcc43e6fee4a9fd8d1b1fcbd7b0d",
+      "a8ec185b31423d5a62daf868bd9ae983",
+      "33206b4999c54eb888baa3b68cd5ebb7"
     ],
     "owasp": [
       "API1"
@@ -270,7 +270,7 @@
     "status": "OPEN"
   },
   {
-    "incident_id": "6fb103e8c9a953af223943b7403a6a96",
+    "incident_id": "d52e99e7ce14982b8a2ae390c61a1e61",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -279,14 +279,14 @@
     },
     "category": "SEQUENCE_ANOMALY",
     "severity": "MEDIUM",
-    "risk_score": 0.7456958514628498,
+    "risk_score": 0.9538604959268869,
     "event_count": 100,
     "event_ids": [
-      "d3892d99c821f13311bbb99d74b68589",
-      "2e2f0cc464347f25c45158d50622fa87",
-      "b2c6ebb6d8d179dc846048cbcd23090b",
-      "061ca12aebea2354aeb3046aecc67422",
-      "57f004d72a0254666f6275206d554d3a"
+      "469998849615cee696dd5ed5aab1c03d",
+      "d785a0e2d78bde514a8a86e095bf00ce",
+      "5b499459499bb45c3dfa865e8e417855",
+      "ecef893f7463b1e234f9855f67a8435a",
+      "2419ea32a974c69445584267c6a231cf"
     ],
     "owasp": [
       "API1"
@@ -300,7 +300,7 @@
     "status": "OPEN"
   },
   {
-    "incident_id": "7e3afcb77334c3cc40796e71d6b59e65",
+    "incident_id": "b062fdda4a5c669752a495e6dcded2ad",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -309,14 +309,14 @@
     },
     "category": "UNAUTHENTICATED",
     "severity": "LOW",
-    "risk_score": 0.9909714577953412,
+    "risk_score": 0.7269217539466669,
     "event_count": 100,
     "event_ids": [
-      "c30267f23ca18c9300e1e5ac8e465f60",
-      "5a1a3cd5918ca95273b818cf74c91551",
-      "2f872d8671d83115ce387bf09acd627f",
-      "3c76f549e526cdb397224fd5ffa51fe2",
-      "0c466dd66af77a27091348ee2da8f245"
+      "1c8957297cc600d5d7b7cb3f47e47a2a",
+      "4996f6ca0b5737b2191e676358c9e24b",
+      "1ca5c314b4397f894339b5ab453ed913",
+      "2bf32d83dc5acdc6bca03d30ced9e4ca",
+      "52a5eeeddd95b744e646c2d6cc5e52a6"
     ],
     "owasp": [
       "API1"
@@ -330,7 +330,7 @@
     "status": "OPEN"
   },
   {
-    "incident_id": "5e28def5046ed2bc5ca0ae42a170bc1d",
+    "incident_id": "8a743a70b50a53cd986027b053d5cc09",
     "first_seen": 1704067200.0,
     "last_seen": 1704070800.0,
     "actor": {
@@ -339,14 +339,14 @@
     },
     "category": "RECON",
     "severity": "LOW",
-    "risk_score": 0.7011003321627662,
+    "risk_score": 0.973362281797505,
     "event_count": 100,
     "event_ids": [
-      "bb9ef0fad4535d81ba0ef9619140203f",
-      "a75cacbb68a6664e8f13ab45c195f5be",
-      "d3ec8fb849237c7d554905bdf7f4728a",
-      "d6b76e3f7b1d372e680e9667880dfeab",
-      "db4e882b9d5e4d422de3639a3bc17f99"
+      "769ad106fb3a1a20e57c27fd37082653",
+      "1a50f1311f45419648492641a0db96d2",
+      "383fe2a5eb22426ea47ee48dba8b1eaf",
+      "e94301bade3d84d4d1bbaeee9dd9229d",
+      "bd488fcb544ca85e172a3da7ca640492"
     ],
     "owasp": [
       "API1"

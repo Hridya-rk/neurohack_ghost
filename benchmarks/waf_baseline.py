@@ -19,7 +19,11 @@ import csv
 import json
 import re
 import os
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from engine import DetectionEngine
 
 # ── Signature WAF: 40 regexes covering the things WAFs actually check ──
 
@@ -91,20 +95,36 @@ DISPLAY_MAP = {
     "SEQUENCE_ANOMALY":         "Sequence Anomaly",
 }
 
-# SENTRA expected detection rates (conservative estimates for the table)
-# These match what the engine should achieve on the fixture data
-SENTRA_ESTIMATES = {
-    "BOLA":                     0.94,
-    "BFLA":                     0.95,
-    "TOKEN_ANOMALY":            0.99,
-    "CREDENTIAL_ABUSE":         0.97,
-    "RATE_ABUSE":               0.92,
-    "EXCESSIVE_DATA_EXPOSURE":  0.96,
-    "SCRAPING":                 0.91,
-    "ENUMERATION":              0.93,
-    "MASS_ASSIGNMENT":          0.98,
-    "SEQUENCE_ANOMALY":         0.88,
-}
+# A verdict counts as "detected" if the engine raised risk above baseline ALLOW --
+# consistent with the threshold benchmarks/accuracy.py uses for its confusion matrix.
+SENTRA_DETECTION_THRESHOLD = 0.5
+
+
+def run_engine_over_events(events: list[dict], benign_events: list[dict]) -> dict[str, dict]:
+    """Warm up a real DetectionEngine and score every event in sequence, exactly as
+    the live gateway does (score() for the verdict, then observe() so behavioral
+    state accumulates across the run). Returns {event_id: verdict}."""
+    engine = DetectionEngine()
+    engine.warmup(benign_events)
+
+    verdicts: dict[str, dict] = {}
+    for event in events:
+        verdict = engine.score(event)
+        verdicts[event.get("event_id", "")] = verdict
+        # The live gateway only calls the real upstream (and thus only observes a real
+        # response) for ALLOW/MONITOR decisions -- a BLOCK/CHALLENGE/THROTTLE never
+        # reaches it. Fixture events carry a baked-in "upstream" field regardless of
+        # what we decide, so without this the attacker's own inflated responses would
+        # poison exposure baselines with data the live gateway would never have seen.
+        observe_event = event
+        if verdict.get("decision") not in ("ALLOW", "MONITOR"):
+            observe_event = dict(event)
+            observe_event["upstream"] = {}
+        try:
+            engine.observe(observe_event, verdict)
+        except Exception:
+            pass
+    return verdicts
 
 
 def main():
@@ -139,31 +159,55 @@ def main():
             if e.get("label"):
                 label_map[e["event_id"]] = e["label"]
 
-    # ── Run WAF on every event ──
+    # ── Load benign events separately for engine warmup (mirrors gateway startup) ──
+    benign_path = base / "fixtures" / "benign_events.jsonl"
+    benign_events: list[dict] = []
+    if benign_path.exists():
+        with open(benign_path, "r") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    benign_events.append(json.loads(line))
+
+    # ── Run the real SENTRA engine over every event (this is the whole point) ──
+    print(f"Warming up engine on {len(benign_events)} benign events, then scoring "
+          f"{len(events)} mixed events through the real DetectionEngine...")
+    sentra_verdicts = run_engine_over_events(events, benign_events)
+
+    # ── Run WAF and SENTRA on every event ──
     per_label: dict[str, dict] = {}
     total_waf_flags = 0
+    total_sentra_flags = 0
     total_benign = 0
-    waf_fp = 0  # WAF false positives on benign traffic
+    waf_fp = 0     # WAF false positives on benign traffic
+    sentra_fp = 0  # SENTRA false positives on benign traffic
 
     for event in events:
         eid = event.get("event_id", "")
         label = label_map.get(eid, "")
         waf_hits = waf_scan(event)
-        is_flagged = len(waf_hits) > 0
+        is_waf_flagged = len(waf_hits) > 0
+        sentra_risk = sentra_verdicts.get(eid, {}).get("risk_score", 0.0)
+        is_sentra_flagged = sentra_risk >= SENTRA_DETECTION_THRESHOLD
 
         if not label:
             # Benign event
             total_benign += 1
-            if is_flagged:
+            if is_waf_flagged:
                 waf_fp += 1
+            if is_sentra_flagged:
+                sentra_fp += 1
             continue
 
         if label not in per_label:
-            per_label[label] = {"total": 0, "waf_detected": 0}
+            per_label[label] = {"total": 0, "waf_detected": 0, "sentra_detected": 0}
         per_label[label]["total"] += 1
-        if is_flagged:
+        if is_waf_flagged:
             per_label[label]["waf_detected"] += 1
             total_waf_flags += 1
+        if is_sentra_flagged:
+            per_label[label]["sentra_detected"] += 1
+            total_sentra_flags += 1
 
     # ── Print the comparison table ──
     print()
@@ -175,7 +219,7 @@ def main():
     print("=" * 80)
     print()
 
-    header = f"{'Attack Class':<35} | {'Signature WAF':>15} | {'SENTRA (est.)':>15}"
+    header = f"{'Attack Class':<35} | {'Signature WAF':>15} | {'SENTRA (measured)':>17}"
     print(header)
     print("-" * len(header))
 
@@ -188,9 +232,7 @@ def main():
         info = per_label[label]
         total = info["total"]
         waf_det = info["waf_detected"]
-        # Estimate SENTRA detection based on conservative rates
-        sentra_rate = SENTRA_ESTIMATES.get(label, 0.90)
-        sentra_det = int(total * sentra_rate)
+        sentra_det = info["sentra_detected"]
 
         display = DISPLAY_MAP.get(label, label)
         waf_str = f"{waf_det} / {total}"
@@ -215,7 +257,7 @@ def main():
     print(f"  {'TOTAL ATTACKS':<33} | {waf_total_str:>15} | {sentra_total_str:>15}")
     print()
     print(f"  False positives (benign flagged): WAF: {waf_fp}/{total_benign}  |  "
-          f"SENTRA: ~{int(total_benign * 0.005)}/{total_benign}")
+          f"SENTRA: {sentra_fp}/{total_benign}")
     print()
     print("=" * 80)
     print("  KEY INSIGHT: The signature WAF detects ZERO authorization-layer attacks")
@@ -239,7 +281,8 @@ def main():
             "sentra_total_detected": total_sentra_det,
             "sentra_detection_rate": round(total_sentra_det / max(total_attack, 1) * 100, 1),
             "waf_false_positives": waf_fp,
-            "sentra_false_positives_est": int(total_benign * 0.005),
+            "sentra_false_positives": sentra_fp,
+            "sentra_detection_threshold": SENTRA_DETECTION_THRESHOLD,
         },
         "per_attack_class": results,
     }
@@ -263,7 +306,7 @@ def main():
                     f"({round(total_waf_det/max(total_attack,1)*100,1)}%) | "
                     f"**{total_sentra_det} / {total_attack}** "
                     f"({round(total_sentra_det/max(total_attack,1)*100,1)}%) |")
-    md_lines.append(f"| False Positives | {waf_fp} | ~{int(total_benign*0.005)} |")
+    md_lines.append(f"| False Positives | {waf_fp} / {total_benign} | {sentra_fp} / {total_benign} |")
 
     with open(out_dir / "waf_comparison_table.md", "w") as f:
         f.write("\n".join(md_lines))
