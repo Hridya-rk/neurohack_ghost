@@ -1,0 +1,187 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #0B0F14;
+    color: #E6EDF3;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track { background: #0B0F14; }
+  ::-webkit-scrollbar-thumb { background: #1E2733; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2D3A4A; }
+
+  ::selection {
+    background: rgba(57, 197, 207, 0.25);
+  }
+}
+
+@layer components {
+  /* Surface cards */
+  .card {
+    @apply bg-surface border border-border rounded-lg;
+  }
+
+  /* Monospace numbers */
+  .num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* Decision badges */
+  .badge {
+    @apply inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold font-mono border tracking-wide uppercase;
+  }
+
+  /* Severity ring on CRITICAL */
+  .critical-ring {
+    box-shadow: 0 0 0 1px rgba(248,81,73,0.4), 0 0 12px rgba(248,81,73,0.2);
+  }
+
+  /* Table rows */
+  .tr-base {
+    @apply border-b border-border/40 hover:bg-white/[0.02] cursor-pointer transition-colors duration-75;
+  }
+
+  /* Sidebar nav item */
+  .nav-item {
+    @apply flex items-center gap-2.5 px-3 py-2 rounded-md text-muted hover:text-text hover:bg-white/5 transition-all duration-150 cursor-pointer text-xs font-medium;
+  }
+  .nav-item.active {
+    @apply text-accent-cyan bg-accent-cyan/10 border border-accent-cyan/20;
+  }
+
+  /* Risk bar */
+  .risk-bar-fill {
+    height: 4px;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  /* Skeleton pulse */
+  .skeleton {
+    @apply animate-pulse bg-border/50 rounded;
+  }
+
+  /* Glowing dot for live indicator */
+  .live-dot {
+    @apply w-2 h-2 rounded-full bg-accent-green;
+    box-shadow: 0 0 6px rgba(63,185,80,0.8);
+    animation: livePulse 1.5s ease-in-out infinite;
+  }
+
+  /* OWASP cell */
+  .owasp-cell {
+    @apply border border-border rounded p-2 cursor-default transition-all duration-200 hover:border-accent-cyan/40;
+  }
+  .owasp-cell.active {
+    @apply border-accent-red/40 bg-accent-red/5;
+  }
+}
+
+@layer utilities {
+  .text-accent-green { color: #3FB950; }
+  .text-accent-amber { color: #D29922; }
+  .text-accent-orange { color: #F0883E; }
+  .text-accent-red { color: #F85149; }
+  .text-accent-cyan { color: #39C5CF; }
+  .text-accent-blue { color: #388BFD; }
+
+  .bg-accent-green\/10 { background-color: rgba(63,185,80,0.1); }
+  .bg-accent-amber\/10 { background-color: rgba(210,153,34,0.1); }
+  .bg-accent-orange\/10 { background-color: rgba(240,136,62,0.1); }
+  .bg-accent-red\/10 { background-color: rgba(248,81,73,0.1); }
+  .bg-accent-cyan\/10 { background-color: rgba(57,197,207,0.1); }
+  .bg-accent-blue\/10 { background-color: rgba(56,139,253,0.1); }
+
+  .border-accent-green\/20 { border-color: rgba(63,185,80,0.2); }
+  .border-accent-amber\/20 { border-color: rgba(210,153,34,0.2); }
+  .border-accent-orange\/20 { border-color: rgba(240,136,62,0.2); }
+  .border-accent-red\/20 { border-color: rgba(248,81,73,0.2); }
+  .border-accent-cyan\/20 { border-color: rgba(57,197,207,0.2); }
+  .border-accent-blue\/20 { border-color: rgba(56,139,253,0.2); }
+
+  .glow-red { animation: glowRed 2s ease-in-out infinite; }
+  .glow-cyan { box-shadow: 0 0 12px rgba(57,197,207,0.4); }
+}
+
+/* Custom animations */
+@keyframes livePulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px rgba(63,185,80,0.8); }
+  50% { opacity: 0.4; box-shadow: 0 0 2px rgba(63,185,80,0.3); }
+}
+
+@keyframes glowRed {
+  0%, 100% { box-shadow: 0 0 8px rgba(248,81,73,0.3); }
+  50% { box-shadow: 0 0 20px rgba(248,81,73,0.7); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-fade-in { animation: fadeIn 0.2s ease-in-out; }
+.animate-slide-in-right { animation: slideInRight 0.25s ease-out; }
+
+/* Force graph canvas */
+.force-graph-container canvas {
+  border-radius: 8px;
+}
+
+/* Code editor (policy console) */
+.policy-editor {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  background: #0B0F14;
+  color: #E6EDF3;
+  border: 1px solid #1E2733;
+  border-radius: 6px;
+  padding: 12px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.policy-editor:focus {
+  border-color: rgba(57,197,207,0.5);
+}
+
+/* Recharts overrides */
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: #121821 !important;
+  border: 1px solid #1E2733 !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  color: #E6EDF3 !important;
+}
+
+.recharts-cartesian-axis-tick-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  fill: #7D8A9A;
+}
