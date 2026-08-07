@@ -107,6 +107,38 @@ counts, exposure baselines, quarantined tokens) would need to move to a shared s
 through on every request/observe — which reintroduces a network hop into the hot
 path and would need its own latency budget.
 
+## Non-Functional Requirements — what's real, what's documented-not-built
+
+Honest split, not a checklist claiming full coverage:
+
+**Actually implemented:**
+- **Durable audit logging** — every decision (not just blocked ones) is appended to
+  `logs/audit.jsonl` as a background task, off the hot path. Survives restarts, unlike
+  the in-memory `EVENT_BUFFER` (capped at 5,000, gone on restart).
+- **Secrets externalized** — `SENTRA_JWT_SECRET` (gateway and mock_api both read the
+  same env var; falls back to the demo default if unset, so nothing breaks by
+  default).
+- **Configurable CORS** — `SENTRA_ALLOWED_ORIGINS` (comma-separated); defaults to `*`
+  for local dev, lockable per-deployment.
+- **Basic security response headers** — `X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy` on every response.
+
+**Deliberately not built, and why bolting it on quickly would have been worse than
+leaving it documented:**
+- **Auth on the `/_sentra/policies` write endpoint** — adding a shared-secret check
+  would either break the dashboard's Policy Console (which has no way to supply it)
+  or require plumbing a secret into frontend JS, which isn't real security. Needs
+  proper user auth, not a bolt-on.
+- **TLS / end-to-end encryption** — `uvicorn` supports `--ssl-keyfile`/`--ssl-certfile`
+  directly, but a self-signed cert makes every browser show a security warning —
+  actively bad for a demo. In production this belongs at a TLS-terminating load
+  balancer/CDN in front of the gateway, not hand-rolled here.
+- **High availability (auto-restart on crash)** — no process supervisor is configured.
+  In production: run under `systemd`/`supervisord`/a container orchestrator with a
+  restart policy, not a custom watchdog script.
+- **Horizontal scalability** — see above; needs the shared-state migration, not a
+  quick fix.
+
 ## Failure Modes
 
 Verified by deliberately triggering each of these against a running instance, not

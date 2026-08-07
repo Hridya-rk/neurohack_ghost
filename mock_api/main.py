@@ -1,4 +1,5 @@
 import asyncio
+import os
 import time
 import random
 import uuid
@@ -22,7 +23,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-JWT_SECRET = "sentra-demo-secret-key-2024"
+# Must match the gateway's SENTRA_JWT_SECRET -- falls back to the same demo default
+# so nothing breaks if unset.
+JWT_SECRET = os.environ.get("SENTRA_JWT_SECRET", "sentra-demo-secret-key-2024")
 JWT_ALGORITHM = "HS256"
 
 # -- DATA GENERATION --

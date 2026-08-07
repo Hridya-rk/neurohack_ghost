@@ -6,3 +6,6 @@ venv/
 .venv/
 dist/
 *.log
+logs/
+.run-logs/
+.claude/

@@ -252,7 +252,9 @@ async def build_api_event(request: Request) -> ApiEvent:
 # SECTION 4: AUTHENTICATION & JWT VALIDATION
 # =====================================================================
 
-JWT_SECRET = "sentra-demo-secret-key-2024"  # must match mock_api/main.py's signing secret
+# Falls back to the demo default so nothing breaks if unset -- set SENTRA_JWT_SECRET
+# (matching mock_api's own SENTRA_JWT_SECRET) for a real deployment.
+JWT_SECRET = os.environ.get("SENTRA_JWT_SECRET", "sentra-demo-secret-key-2024")
 
 
 def extract_identity(auth_header: str | None) -> Identity:
@@ -531,19 +533,36 @@ def execute_hot_path(
 
 app = FastAPI(title="SENTRA Zero-Trust API Security Gateway")
 
+# Defaults to wide-open so local dev / the dashboard on any port keeps working out of
+# the box. For a real deployment, set SENTRA_ALLOWED_ORIGINS to a comma-separated list
+# (e.g. "https://your-dashboard.vercel.app") to lock this down.
+_allowed_origins_env = os.environ.get("SENTRA_ALLOWED_ORIGINS", "*")
+ALLOWED_ORIGINS = ["*"] if _allowed_origins_env == "*" else _allowed_origins_env.split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=ALLOWED_ORIGINS != ["*"],  # browsers reject credentials+wildcard together
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
 
 UPSTREAM_URL = "http://localhost:9000"
 http_client: httpx.AsyncClient | None = None
 engine = DetectionEngine()
 policy = PolicyEngine()
 active_websockets: list[WebSocket] = []
+START_TIME = time.time()
 
 
 @app.on_event("startup")
@@ -572,6 +591,53 @@ async def startup():
         f"in {warmup_duration_s:.2f}s ({warmup_stats})"
     )
 
+    seeded = await bootstrap_live_ownership(engine)
+    print(f"[SENTRA] live ownership bootstrap: seeded {seeded} real account/profile owner(s) from {UPSTREAM_URL}")
+
+
+async def bootstrap_live_ownership(engine: DetectionEngine) -> int:
+    """fixtures/benign_events.jsonl's account ownership is a separate synthetic
+    dataset with no relationship to whatever account IDs THIS mock_api boot actually
+    assigned -- warmup alone can train BOLA to believe account 1002 belongs to a
+    fictional user, then block the real owner's first genuine self-access. And that
+    block is self-perpetuating: ownership is only learned from allowed successes, so
+    a wrongly-blocked real owner can never teach the detector the truth on their own.
+    This asks the real running upstream who actually owns what, once, at startup, and
+    seeds/overwrites BOLA's ownership + tenant records with that ground truth -- so it
+    always reflects reality regardless of what the fixture data happened to say.
+    """
+    seeded = 0
+    try:
+        async with httpx.AsyncClient(base_url=UPSTREAM_URL, timeout=10.0) as client:
+            login = await client.post(
+                "/api/v1/auth/login", json={"username": "user_001", "password": "password"}
+            )
+            login.raise_for_status()
+            headers = {"Authorization": f"Bearer {login.json()['token']}"}
+
+            resp = await client.get(
+                "/api/v1/accounts", params={"limit": 1000}, headers=headers
+            )
+            resp.raise_for_status()
+            for acct in resp.json().get("data", []):
+                uid = acct.get("user_id")
+                aid = acct.get("id")
+                tenant = acct.get("tenant")
+                if not uid or not aid:
+                    continue
+                engine.bola_detector.owner_of[aid].add(uid)
+                engine.bola_detector.owned_by[uid].add(aid)
+                if tenant:
+                    engine.bola_detector.resource_tenant[aid] = tenant
+                    # Every customer legitimately owns their own profile too.
+                    engine.bola_detector.owner_of[uid].add(uid)
+                    engine.bola_detector.owned_by[uid].add(uid)
+                    engine.bola_detector.resource_tenant[uid] = tenant
+                seeded += 1
+    except Exception as e:
+        print(f"[SENTRA] live ownership bootstrap failed (is the upstream API up? {e})")
+    return seeded
+
 
 @app.on_event("shutdown")
 async def shutdown():
@@ -581,7 +647,7 @@ async def shutdown():
 
 @app.get("/_sentra/health")
 async def sentra_health():
-    return {"status": "ok", "uptime_s": time.time(), "engine_ready": True}
+    return {"status": "ok", "uptime_s": time.time() - START_TIME, "engine_ready": True}
 
 
 def compute_stats() -> dict[str, Any]:
@@ -676,14 +742,48 @@ async def broadcast_ws(frame: dict[str, Any]) -> None:
             active_websockets.remove(ws)
 
 
+LOGS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs")
+AUDIT_LOG_PATH = os.path.join(LOGS_DIR, "audit.jsonl")
+_audit_lock = asyncio.Lock()
+
+
+async def write_audit_log(event: dict, verdict: dict) -> None:
+    """Durable, append-only audit trail -- the in-memory EVENT_BUFFER is capped at
+    5000 entries and lost on every restart. This survives both. Never called on the
+    request hot path; only from the same background task that already handles
+    observe()/broadcast, so it adds zero latency to the decision the client is
+    waiting on."""
+    record = {
+        "ts": event.get("ts"),
+        "event_id": event.get("event_id"),
+        "method": event.get("method"),
+        "path": event.get("path"),
+        "route_template": event.get("route_template"),
+        "sub": event.get("identity", {}).get("sub"),
+        "client_ip": event.get("client_ip"),
+        "decision": verdict.get("decision"),
+        "risk_score": verdict.get("risk_score"),
+        "labels": verdict.get("labels"),
+        "policy_matched": verdict.get("policy_matched"),
+    }
+    try:
+        os.makedirs(LOGS_DIR, exist_ok=True)
+        async with _audit_lock:
+            with open(AUDIT_LOG_PATH, "a", encoding="utf-8") as f:
+                f.write(json.dumps(record) + "\n")
+    except Exception:
+        pass  # audit logging must never take down request processing
+
+
 async def observe_and_broadcast(event: dict, verdict: dict) -> None:
-    """Background task: update engine state, then stream the result to any
-    connected dashboards over the live WebSocket."""
+    """Background task: update engine state, write the audit record, then stream
+    the result to any connected dashboards over the live WebSocket."""
     incident = None
     try:
         incident = engine.observe(event, verdict)
     except Exception:
         incident = None
+    await write_audit_log(event, verdict)
     if active_websockets:
         await broadcast_ws({"type": "event", "payload": event})
         await broadcast_ws({"type": "stats", "payload": compute_stats()})

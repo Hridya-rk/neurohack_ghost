@@ -16,9 +16,12 @@ import asyncio
 import json
 import csv
 import os
+import random
 import sys
 import time
 from pathlib import Path
+
+import httpx
 
 # Attack modules
 from simulator.attacks import bola_enumeration
@@ -115,6 +118,74 @@ async def run_all(target: str, rate: float, duration: int, output_dir: str | Non
     return all_results
 
 
+# Ordinary customers used for the benign background load in "mixed" mode -- distinct
+# from every attack script's hardcoded persona (user_005/007/010/012/015/020) so their
+# traffic doesn't collide with or get mistaken for an attacker's own session.
+BENIGN_PERSONAS = ["user_002", "user_003", "user_004", "user_042"]
+
+
+async def run_benign_background(target: str, stop_event: asyncio.Event) -> int:
+    """Continuously send real, legitimate traffic from a handful of ordinary
+    customers checking their own accounts/profile -- runs concurrently with the
+    scheduled attacks so the demo actually shows allowed traffic next to blocked
+    traffic, not just a wall of red. Returns the number of requests sent."""
+    sent = 0
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        sessions = []
+        for username in BENIGN_PERSONAS:
+            try:
+                resp = await client.post(
+                    f"{target}/api/v1/auth/login",
+                    json={"username": username, "password": "password"},
+                )
+                resp.raise_for_status()
+                token = resp.json()["token"]
+                sessions.append({
+                    "username": username,
+                    "headers": {"Authorization": f"Bearer {token}"},
+                    "account_id": None,
+                })
+            except Exception as e:
+                print(f"  [benign] {username} could not log in: {e}")
+
+        if not sessions:
+            print("  [benign] No benign sessions could be established -- skipping background load.")
+            return 0
+
+        print(f"  [benign] {len(sessions)} ordinary customer session(s) started in the background.")
+
+        i = 0
+        while not stop_event.is_set():
+            session = sessions[i % len(sessions)]
+            i += 1
+            try:
+                if session["account_id"] is None:
+                    resp = await client.get(f"{target}/api/v1/accounts", headers=session["headers"])
+                    sent += 1
+                    if resp.status_code == 200:
+                        mine = [a for a in resp.json().get("data", []) if a.get("user_id") == session["username"]]
+                        if mine:
+                            session["account_id"] = mine[0]["id"]
+                else:
+                    acct = session["account_id"]
+                    endpoint = random.choice([
+                        f"/api/v1/accounts/{acct}",
+                        f"/api/v1/accounts/{acct}/transactions",
+                        f"/api/v1/users/{session['username']}/profile",
+                    ])
+                    await client.get(f"{target}{endpoint}", headers=session["headers"])
+                    sent += 1
+            except Exception:
+                pass
+
+            try:
+                await asyncio.wait_for(stop_event.wait(), timeout=random.uniform(1.5, 3.0))
+            except asyncio.TimeoutError:
+                pass
+
+    return sent
+
+
 async def run_mixed(target: str, rate: float, duration: int, output_dir: str | None = None) -> dict:
     """
     Run mixed traffic: benign background load with attacks injected at known timestamps.
@@ -140,6 +211,10 @@ async def run_mixed(target: str, rate: float, duration: int, output_dir: str | N
     ]
 
     results = {"attacks": {}, "timeline": []}
+
+    # Real benign traffic runs the whole time, concurrently with the scheduled attacks.
+    stop_benign = asyncio.Event()
+    benign_task = asyncio.create_task(run_benign_background(target, stop_benign))
 
     # Run attacks in sequence with timing
     start = time.time()
@@ -169,12 +244,17 @@ async def run_mixed(target: str, rate: float, duration: int, output_dir: str | N
             print(f"  ERROR: {e}")
             results["attacks"][scenario] = {"error": str(e)}
 
+    stop_benign.set()
+    benign_sent = await benign_task
+
     total_duration = time.time() - start
     results["total_duration_s"] = round(total_duration, 1)
+    results["benign_requests_sent"] = benign_sent
 
     print(f"\n{'='*70}")
     print(f"  MIXED RUN COMPLETE — {total_duration:.0f}s")
     print(f"  Attacks executed: {len(results['attacks'])}")
+    print(f"  Benign background requests sent: {benign_sent}")
     print(f"{'='*70}\n")
 
     if output_dir:
