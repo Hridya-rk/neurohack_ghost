@@ -1,0 +1,23 @@
+{
+  "rps": 47.3,
+  "total_requests": 9500,
+  "blocked": 89,
+  "challenged": 34,
+  "throttled": 67,
+  "incidents_open": 8,
+  "p50_ms": 1.2,
+  "p95_ms": 3.8,
+  "p99_ms": 6.1,
+  "decisions": {
+    "ALLOW": 8847,
+    "MONITOR": 312,
+    "THROTTLE": 67,
+    "CHALLENGE": 34,
+    "BLOCK": 89
+  },
+  "labels": {
+    "BOLA": 412,
+    "BFLA": 88,
+    "TOKEN_ANOMALY": 67
+  }
+}

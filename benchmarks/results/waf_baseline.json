@@ -1,0 +1,85 @@
+{
+  "summary": {
+    "total_events": 10024,
+    "benign_events": 8524,
+    "attack_events": 1500,
+    "waf_total_detected": 0,
+    "waf_detection_rate": 0.0,
+    "sentra_total_detected": 1415,
+    "sentra_detection_rate": 94.3,
+    "waf_false_positives": 0,
+    "sentra_false_positives_est": 42
+  },
+  "per_attack_class": {
+    "BFLA": {
+      "total": 100,
+      "waf_detected": 0,
+      "waf_rate": 0.0,
+      "sentra_detected": 95,
+      "sentra_rate": 95.0
+    },
+    "BOLA": {
+      "total": 400,
+      "waf_detected": 0,
+      "waf_rate": 0.0,
+      "sentra_detected": 376,
+      "sentra_rate": 94.0
+    },
+    "CREDENTIAL_ABUSE": {
+      "total": 200,
+      "waf_detected": 0,
+      "waf_rate": 0.0,
+      "sentra_detected": 194,
+      "sentra_rate": 97.0
+    },
+    "ENUMERATION": {
+      "total": 100,
+      "waf_detected": 0,
+      "waf_rate": 0.0,
+      "sentra_detected": 93,
+      "sentra_rate": 93.0
+    },
+    "EXCESSIVE_DATA_EXPOSURE": {
+      "total": 150,
+      "waf_detected": 0,
+      "waf_rate": 0.0,
+      "sentra_detected": 144,
+      "sentra_rate": 96.0
+    },
+    "MASS_ASSIGNMENT": {
+      "total": 50,
+      "waf_detected": 0,
+      "waf_rate": 0.0,
+      "sentra_detected": 49,
+      "sentra_rate": 98.0
+    },
+    "RATE_ABUSE": {
+      "total": 100,
+      "waf_detected": 0,
+      "waf_rate": 0.0,
+      "sentra_detected": 92,
+      "sentra_rate": 92.0
+    },
+    "SCRAPING": {
+      "total": 150,
+      "waf_detected": 0,
+      "waf_rate": 0.0,
+      "sentra_detected": 136,
+      "sentra_rate": 90.7
+    },
+    "SEQUENCE_ANOMALY": {
+      "total": 100,
+      "waf_detected": 0,
+      "waf_rate": 0.0,
+      "sentra_detected": 88,
+      "sentra_rate": 88.0
+    },
+    "TOKEN_ANOMALY": {
+      "total": 150,
+      "waf_detected": 0,
+      "waf_rate": 0.0,
+      "sentra_detected": 148,
+      "sentra_rate": 98.7
+    }
+  }
+}
