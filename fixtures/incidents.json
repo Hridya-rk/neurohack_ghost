@@ -1,0 +1,362 @@
+[
+  {
+    "incident_id": "5752d1d7ff62fdfd1923685bd2493e92",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "BOLA",
+    "severity": "CRITICAL",
+    "risk_score": 0.9400709613887986,
+    "event_count": 100,
+    "event_ids": [
+      "3dc5a8447a902296ccebccda3e3ccaaa",
+      "9b15862da975750bb148499d85d01a75",
+      "4def33d368dcbb83d2a58424f1383d43",
+      "02468d9ffc165eb6c74fce0e94b3994d",
+      "686604b24dbb72302ac6d2495775e892"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  },
+  {
+    "incident_id": "7b1a3235c8cacd51fa0eadc537ed380a",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "BFLA",
+    "severity": "CRITICAL",
+    "risk_score": 0.5864103144750556,
+    "event_count": 100,
+    "event_ids": [
+      "2bd0c7e7b9f0de899bfffe024630eb93",
+      "d0b82c6d821cbc42dcd0cc1714cdfa86",
+      "01a42e6bc41af3f69ea15d3c647a2f66",
+      "c92e3e739f01a6ce80071f342f8c2b70",
+      "c5a872f76106a0e234feb470deacd992"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  },
+  {
+    "incident_id": "8c1ef13261d89659ba1658cc7414044a",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "TOKEN_ANOMALY",
+    "severity": "CRITICAL",
+    "risk_score": 0.7721769347072043,
+    "event_count": 100,
+    "event_ids": [
+      "3556bd3f3a247a0460bc2b7d98cbd604",
+      "85962ceb3bcdfe9d444d76d855605702",
+      "3db465d37c1adaa156c92f00612cb3e3",
+      "af2235efedb6acc74d4ec54dc222b998",
+      "77d8c91d028a3c2c62192a44e00fd71c"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  },
+  {
+    "incident_id": "bc608627d2bc47a3067e2286109b210c",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "CREDENTIAL_ABUSE",
+    "severity": "HIGH",
+    "risk_score": 0.6354316207109025,
+    "event_count": 100,
+    "event_ids": [
+      "1c50f18ecac795a78e5cb0bd95eb0f97",
+      "51a84b5479dbd3e2a8e8e8775c6ae285",
+      "a398fdc652fe063fd769651fbacbed64",
+      "d59a83976c950576fd99a792ace66ed5",
+      "9988afcc2eccc6aa31d7b422f1ec2d2b"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  },
+  {
+    "incident_id": "42e3343f1e554e01171408c5a99e9d7f",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "RATE_ABUSE",
+    "severity": "HIGH",
+    "risk_score": 0.668836895946917,
+    "event_count": 100,
+    "event_ids": [
+      "c331afcb7497906f74e236579826bef0",
+      "6bf1cc81c6968b22e27062bab7320b22",
+      "9f16cda78675358570926f0bf92e1e6d",
+      "6ac3cbb4b0d4f3487f2150df886dbeaf",
+      "74ec0e291b248b059185914f926ca2cb"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  },
+  {
+    "incident_id": "e5d7163151f1db3ffa61edfe3c2da5d4",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "EXCESSIVE_DATA_EXPOSURE",
+    "severity": "HIGH",
+    "risk_score": 0.717026926276147,
+    "event_count": 100,
+    "event_ids": [
+      "8c488826c375e62328f2251a5d9bcc46",
+      "d1501e9ce100a5ebf920a2ef91fa39cc",
+      "448e4fbf4b0e96497e9296095406e66e",
+      "dfb24f97093ab38c06b044d3f64792e4",
+      "03b70884a33877e207f79239cb7d8b58"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  },
+  {
+    "incident_id": "fe9f1620c44f460236972306afa242af",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "SCRAPING",
+    "severity": "HIGH",
+    "risk_score": 0.9395921359289678,
+    "event_count": 100,
+    "event_ids": [
+      "4236a28b9a2909d7d4b12861ce486d84",
+      "fede917b2f7fa5d141f0b4c2b78d012e",
+      "24e438dbda4da1d5616142092d4ed239",
+      "c679e12a54f571effb699cd26a626318",
+      "2419c747c52777d49f87e83f346933ac"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  },
+  {
+    "incident_id": "d50b485c31c10aa1e8547d55c65fcddf",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "ENUMERATION",
+    "severity": "MEDIUM",
+    "risk_score": 0.6717130730924066,
+    "event_count": 100,
+    "event_ids": [
+      "b072059dbafad38fb10bb622e1b79320",
+      "43ae1d10b66971af59059aa1c9dc826c",
+      "6d8d3ce493e470e35dadf17f427ee8ca",
+      "2001a32d6a98c36702910fe42e23c131",
+      "00addff2fd9974aa82278c269b7baec8"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  },
+  {
+    "incident_id": "351d29521e74b10ea1c12bef98950530",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "MASS_ASSIGNMENT",
+    "severity": "MEDIUM",
+    "risk_score": 0.5854375597564232,
+    "event_count": 100,
+    "event_ids": [
+      "81527a065001327cd4cbd32d40b38cfd",
+      "6216b9e9d0a8e47c0754f312249dc986",
+      "aec5d2085f30dfc3f259d19613222f87",
+      "22ba93415a8942d691541bdd72ff5d6b",
+      "a03e59a6d71a45cfbe2559994ff790e4"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  },
+  {
+    "incident_id": "6fb103e8c9a953af223943b7403a6a96",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "SEQUENCE_ANOMALY",
+    "severity": "MEDIUM",
+    "risk_score": 0.7456958514628498,
+    "event_count": 100,
+    "event_ids": [
+      "d3892d99c821f13311bbb99d74b68589",
+      "2e2f0cc464347f25c45158d50622fa87",
+      "b2c6ebb6d8d179dc846048cbcd23090b",
+      "061ca12aebea2354aeb3046aecc67422",
+      "57f004d72a0254666f6275206d554d3a"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  },
+  {
+    "incident_id": "7e3afcb77334c3cc40796e71d6b59e65",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "UNAUTHENTICATED",
+    "severity": "LOW",
+    "risk_score": 0.9909714577953412,
+    "event_count": 100,
+    "event_ids": [
+      "c30267f23ca18c9300e1e5ac8e465f60",
+      "5a1a3cd5918ca95273b818cf74c91551",
+      "2f872d8671d83115ce387bf09acd627f",
+      "3c76f549e526cdb397224fd5ffa51fe2",
+      "0c466dd66af77a27091348ee2da8f245"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  },
+  {
+    "incident_id": "5e28def5046ed2bc5ca0ae42a170bc1d",
+    "first_seen": 1704067200.0,
+    "last_seen": 1704070800.0,
+    "actor": {
+      "ip": "1.2.3.4",
+      "user_id": "user_001"
+    },
+    "category": "RECON",
+    "severity": "LOW",
+    "risk_score": 0.7011003321627662,
+    "event_count": 100,
+    "event_ids": [
+      "bb9ef0fad4535d81ba0ef9619140203f",
+      "a75cacbb68a6664e8f13ab45c195f5be",
+      "d3ec8fb849237c7d554905bdf7f4728a",
+      "d6b76e3f7b1d372e680e9667880dfeab",
+      "db4e882b9d5e4d422de3639a3bc17f99"
+    ],
+    "owasp": [
+      "API1"
+    ],
+    "mitre": [
+      "T1000"
+    ],
+    "narrative": "Attack detected over 1 hour.",
+    "evidence": [],
+    "recommended_action": "Block user",
+    "status": "OPEN"
+  }
+]
