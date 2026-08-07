@@ -1,11 +1,522 @@
+"""
+SENTRA Zero-Trust API Security Gateway (Single-File Consolidated Build)
+Includes: Schemas, Route Normalization, Auth (alg=none protection),
+YAML/Adaptive Policy Engine, Ring-Buffer Latency Tracker, and FastAPI Proxy.
+"""
+
+from __future__ import annotations
+
+import collections
+import os
+import re
 import time
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+import uuid
+from typing import Any, Literal, TypedDict
+
+import httpx
+import jwt
+import yaml
+from fastapi import (
+    BackgroundTasks,
+    FastAPI,
+    Request,
+    Response,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-app = FastAPI(title="Zero-Trust API Security Gateway")
+# =====================================================================
+# SECTION 1: FROZEN CONTRACTS & SCHEMAS (from contracts/schemas.py)
+# =====================================================================
 
-# Enable CORS so our Dashboard can talk to the Gateway easily
+Decision = Literal["ALLOW", "MONITOR", "THROTTLE", "CHALLENGE", "BLOCK"]
+
+RISK_BANDS = [
+    (0.85, "BLOCK"),
+    (0.70, "CHALLENGE"),
+    (0.55, "THROTTLE"),
+    (0.30, "MONITOR"),
+    (0.00, "ALLOW"),
+]
+
+SENSITIVITY = {
+    "/api/v1/admin/{rest:path}": 5,
+    "/api/v1/payments": 5,
+    "/api/v1/accounts/{account_id}/transactions": 4,
+    "/api/v1/cards/{card_id}": 4,
+    "/api/v1/users/{user_id}/profile": 3,
+    "/api/v1/accounts/{account_id}": 3,
+    "/api/v1/accounts": 2,
+    "/api/v1/auth/login": 2,
+}
+
+
+class Identity(TypedDict, total=False):
+    sub: str | None
+    roles: list[str]
+    scopes: list[str]
+    tenant: str | None
+    token_id: str | None
+    token_valid: bool
+    token_error: str | None
+    auth_method: str
+
+
+class ApiEvent(TypedDict, total=False):
+    event_id: str
+    ts: float
+    method: str
+    path: str
+    route_template: str
+    path_params: dict[str, str]
+    query: dict[str, str]
+    resource_ids: list[str]
+    client_ip: str
+    user_agent: str
+    session_id: str | None
+    body_size: int
+    body_keys: list[str]
+    identity: Identity
+    upstream: dict[str, Any]
+    label: str | None
+
+
+class Verdict(TypedDict, total=False):
+    event_id: str
+    risk_score: float
+    decision: Decision
+    labels: list[str]
+    reasons: list[dict[str, Any]]
+    owasp: list[str]
+    mitre: list[str]
+    explanation: str
+    trust_tier: str
+    inference_ms: float
+    policy_matched: str | None
+
+
+# =====================================================================
+# SECTION 2: FALLBACK STUB ENGINE
+# =====================================================================
+
+
+class DetectionEngine:
+    """Fallback engine if Role B's engine module is not imported."""
+
+    def __init__(self, config: dict | None = None) -> None:
+        pass
+
+    def warmup(self, events: list[dict]) -> dict:
+        return {"trained": 0}
+
+    def score(self, e: dict) -> dict:
+        return {
+            "event_id": e.get("event_id", ""),
+            "risk_score": 0.0,
+            "decision": "ALLOW",
+            "labels": [],
+            "reasons": [],
+            "owasp": [],
+            "mitre": [],
+            "explanation": "stub baseline verification",
+            "trust_tier": "NORMAL",
+            "inference_ms": 0.0,
+            "policy_matched": None,
+        }
+
+    def observe(self, e: dict, v: dict) -> dict | None:
+        return None
+
+    def snapshot(self) -> dict:
+        return {"graph": {"nodes": [], "links": []}, "profiles": {}, "stats": {}}
+
+    def incidents(self) -> list[dict]:
+        return []
+
+
+# Try importing real engine from team folder if available
+try:
+    from engine import DetectionEngine  # type: ignore
+except ImportError:
+    pass
+
+# =====================================================================
+# SECTION 3: NORMALIZATION & EVENT BUILDING
+# =====================================================================
+
+ID_PATTERN = re.compile(
+    r"^[0-9]{1,12}$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+    re.I,
+)
+
+ROUTE_TEMPLATES = [
+    (
+        re.compile(r"^/api/v1/accounts/([^/]+)/transactions$"),
+        "/api/v1/accounts/{account_id}/transactions",
+        ["account_id"],
+    ),
+    (
+        re.compile(r"^/api/v1/accounts/([^/]+)$"),
+        "/api/v1/accounts/{account_id}",
+        ["account_id"],
+    ),
+    (
+        re.compile(r"^/api/v1/users/([^/]+)/profile$"),
+        "/api/v1/users/{user_id}/profile",
+        ["user_id"],
+    ),
+    (
+        re.compile(r"^/api/v1/cards/([^/]+)$"),
+        "/api/v1/cards/{card_id}",
+        ["card_id"],
+    ),
+    (
+        re.compile(r"^/api/v1/payments/([^/]+)$"),
+        "/api/v1/payments/{payment_id}",
+        ["payment_id"],
+    ),
+    (
+        re.compile(r"^/api/v1/admin/users/([^/]+)/role$"),
+        "/api/v1/admin/users/{user_id}/role",
+        ["user_id"],
+    ),
+    (re.compile(r"^/api/v1/admin/.*$"), "/api/v1/admin/{rest:path}", []),
+]
+
+
+def match_route_template(path: str) -> tuple[str, dict[str, str]]:
+    for pattern, template, param_names in ROUTE_TEMPLATES:
+        match = pattern.match(path)
+        if match:
+            params = {
+                name: match.group(i + 1)
+                for i, name in enumerate(param_names)
+            }
+            return template, params
+    return path, {}
+
+
+async def build_api_event(request: Request) -> ApiEvent:
+    path = request.url.path
+    route_template, path_params = match_route_template(path)
+
+    query_params = dict(request.query_params)
+    resource_ids: list[str] = []
+    for val in list(path_params.values()) + list(query_params.values()):
+        if ID_PATTERN.match(str(val)):
+            resource_ids.append(str(val))
+
+    body_keys: list[str] = []
+    body_size = int(request.headers.get("content-length", 0))
+    if (
+        0 < body_size <= 1_000_000
+        and "application/json" in request.headers.get("content-type", "")
+    ):
+        try:
+            body_json = await request.json()
+            if isinstance(body_json, dict):
+                body_keys = list(body_json.keys())
+        except Exception:
+            pass
+
+    return ApiEvent(
+        event_id=uuid.uuid4().hex,
+        ts=time.time(),
+        method=request.method,
+        path=path,
+        route_template=route_template,
+        path_params=path_params,
+        query=query_params,
+        resource_ids=resource_ids,
+        client_ip=request.client.host if request.client else "127.0.0.1",
+        user_agent=request.headers.get("user-agent", ""),
+        session_id=request.headers.get("x-session-id"),
+        body_size=body_size,
+        body_keys=body_keys,
+        identity={},
+        upstream={},
+        label=None,
+    )
+
+
+# =====================================================================
+# SECTION 4: AUTHENTICATION & JWT VALIDATION
+# =====================================================================
+
+JWT_SECRET = "sentra-super-secret-key-hackathon-2026"
+
+
+def extract_identity(auth_header: str | None) -> Identity:
+    if not auth_header or not auth_header.startswith("Bearer "):
+        return Identity(
+            sub=None,
+            roles=[],
+            scopes=[],
+            tenant=None,
+            token_id=None,
+            token_valid=False,
+            token_error=None,
+            auth_method="none",
+        )
+
+    token = auth_header.split(" ")[1]
+
+    try:
+        # Check unverified header explicitly for alg=none / algorithm confusion
+        header = jwt.get_unverified_header(token)
+        alg = str(header.get("alg", "")).lower()
+        if alg == "none" or alg != "hs256":
+            return Identity(
+                sub=None,
+                roles=[],
+                scopes=[],
+                tenant=None,
+                token_id=None,
+                token_valid=False,
+                token_error="alg_none",
+                auth_method="jwt",
+            )
+
+        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        return Identity(
+            sub=payload.get("sub"),
+            roles=payload.get("roles", ["customer"]),
+            scopes=payload.get("scopes", []),
+            tenant=payload.get("tenant"),
+            token_id=payload.get("jti"),
+            token_valid=True,
+            token_error=None,
+            auth_method="jwt",
+        )
+    except jwt.ExpiredSignatureError:
+        return Identity(
+            sub=None,
+            roles=[],
+            scopes=[],
+            tenant=None,
+            token_id=None,
+            token_valid=False,
+            token_error="expired",
+            auth_method="jwt",
+        )
+    except Exception:
+        return Identity(
+            sub=None,
+            roles=[],
+            scopes=[],
+            tenant=None,
+            token_id=None,
+            token_valid=False,
+            token_error="bad_signature",
+            auth_method="jwt",
+        )
+
+
+# =====================================================================
+# SECTION 5: POLICY ENGINE
+# =====================================================================
+
+DEFAULT_POLICIES = [
+    {
+        "id": "hard-invalid-token",
+        "when": {"token_error": ["bad_signature", "alg_none", "expired"]},
+        "action": "BLOCK",
+        "message": "Access denied: malformed or tampered authentication token",
+    },
+    {
+        "id": "block-critical-bola",
+        "when": {"min_risk": 0.85, "labels": ["BOLA", "BFLA"]},
+        "action": "BLOCK",
+        "message": "Access denied: object authorization anomaly detected",
+    },
+    {
+        "id": "stepup-sensitive",
+        "when": {"min_risk": 0.70, "min_sensitivity": 4},
+        "action": "CHALLENGE",
+        "message": "Step-up authentication required for sensitive endpoint",
+    },
+    {
+        "id": "throttle-abuse",
+        "when": {"min_risk": 0.55, "labels": ["RATE_ABUSE", "SCRAPING"]},
+        "action": "THROTTLE",
+        "rate": "10/min",
+    },
+]
+
+
+class PolicyEngine:
+
+    def __init__(self, yaml_path: str = "policies.yaml") -> None:
+        self.yaml_path = yaml_path
+        self.rules: list[dict[str, Any]] = []
+        self.reload()
+
+    def reload(self) -> int:
+        if os.path.exists(self.yaml_path):
+            try:
+                with open(self.yaml_path, "r", encoding="utf-8") as f:
+                    self.rules = yaml.safe_load(f) or DEFAULT_POLICIES
+            except Exception:
+                self.rules = DEFAULT_POLICIES
+        else:
+            self.rules = DEFAULT_POLICIES
+        return len(self.rules)
+
+    def decide(
+        self,
+        event: dict[str, Any],
+        engine_result: dict[str, Any],
+        trust_tier: str = "NORMAL",
+    ) -> Verdict:
+        risk = float(engine_result.get("risk_score", 0.0))
+        labels = engine_result.get("labels", [])
+        token_error = event.get("identity", {}).get("token_error")
+        sensitivity = SENSITIVITY.get(event.get("route_template", ""), 1)
+
+        tier_multiplier = {
+            "TRUSTED": 1.15,
+            "NORMAL": 1.0,
+            "SUSPECT": 0.85,
+            "UNTRUSTED": 0.70,
+        }.get(trust_tier, 1.0)
+        effective_risk = min(1.0, risk / tier_multiplier)
+
+        for rule in self.rules:
+            when = rule.get("when", {})
+            match = True
+
+            if (
+                "token_error" in when
+                and token_error not in when["token_error"]
+            ):
+                match = False
+            if "min_risk" in when and effective_risk < float(
+                when["min_risk"]
+            ):
+                match = False
+            if "labels" in when and not any(
+                lbl in labels for lbl in when["labels"]
+            ):
+                match = False
+            if "min_sensitivity" in when and sensitivity < int(
+                when["min_sensitivity"]
+            ):
+                match = False
+
+            if match:
+                return Verdict(
+                    event_id=event.get("event_id", ""),
+                    risk_score=risk,
+                    decision=rule["action"],
+                    labels=labels,
+                    reasons=engine_result.get("reasons", []),
+                    owasp=engine_result.get("owasp", []),
+                    mitre=engine_result.get("mitre", []),
+                    explanation=rule.get(
+                        "message", engine_result.get("explanation", "")
+                    ),
+                    trust_tier=trust_tier,
+                    inference_ms=engine_result.get("inference_ms", 0.0),
+                    policy_matched=rule.get("id"),
+                )
+
+        for threshold, decision in RISK_BANDS:
+            if effective_risk >= threshold:
+                return Verdict(
+                    event_id=event.get("event_id", ""),
+                    risk_score=risk,
+                    decision=decision,
+                    labels=labels,
+                    reasons=engine_result.get("reasons", []),
+                    owasp=engine_result.get("owasp", []),
+                    mitre=engine_result.get("mitre", []),
+                    explanation=engine_result.get(
+                        "explanation", f"Default band decision: {decision}"
+                    ),
+                    trust_tier=trust_tier,
+                    inference_ms=engine_result.get("inference_ms", 0.0),
+                    policy_matched="default_risk_band",
+                )
+
+        return Verdict(
+            event_id=event.get("event_id", ""),
+            risk_score=risk,
+            decision="ALLOW",
+        )
+
+
+# =====================================================================
+# SECTION 6: INLINE PIPELINE & LATENCY TRACKER
+# =====================================================================
+
+LATENCY_BUFFER: collections.deque[float] = collections.deque(maxlen=10000)
+EVENT_BUFFER: collections.deque[dict[str, Any]] = collections.deque(
+    maxlen=5000
+)
+QUARANTINED_TOKENS: set[str] = set()
+TRUST_TIERS: dict[str, str] = {}
+
+
+def get_latency_stats() -> dict[str, float]:
+    if not LATENCY_BUFFER:
+        return {"p50_ms": 0.0, "p95_ms": 0.0, "p99_ms": 0.0}
+    sorted_lat = sorted(LATENCY_BUFFER)
+    n = len(sorted_lat)
+    return {
+        "p50_ms": round(sorted_lat[int(n * 0.50)], 2),
+        "p95_ms": round(sorted_lat[int(n * 0.95)], 2),
+        "p99_ms": round(sorted_lat[int(n * 0.99)], 2),
+    }
+
+
+def execute_hot_path(
+    event: ApiEvent, engine: Any, policy: Any
+) -> tuple[Verdict, float]:
+    start_ns = time.perf_counter_ns()
+
+    sub = event.get("identity", {}).get("sub")
+    token_id = event.get("identity", {}).get("token_id")
+    trust_tier = TRUST_TIERS.get(sub, "NORMAL") if sub else "NORMAL"
+
+    if token_id and token_id in QUARANTINED_TOKENS:
+        verdict = Verdict(
+            event_id=event["event_id"],
+            risk_score=1.0,
+            decision="BLOCK",
+            labels=["TOKEN_ANOMALY"],
+            explanation="Token jti is actively quarantined due to prior CRITICAL incident.",
+            trust_tier="UNTRUSTED",
+            policy_matched="quarantine_override",
+        )
+    else:
+        try:
+            engine_result = engine.score(event)
+        except Exception:
+            engine_result = {
+                "risk_score": 0.0,
+                "explanation": "Engine fallback: fail-open",
+            }
+
+        verdict = policy.decide(
+            event, engine_result, trust_tier=trust_tier
+        )
+
+    duration_ms = (time.perf_counter_ns() - start_ns) / 1_000_000.0
+    LATENCY_BUFFER.append(duration_ms)
+    verdict["inference_ms"] = round(duration_ms, 3)
+
+    EVENT_BUFFER.append({"event": event, "verdict": verdict})
+    return verdict, duration_ms
+
+
+# =====================================================================
+# SECTION 7: FASTAPI APP & /_sentra/* COMMAND API
+# =====================================================================
+
+app = FastAPI(title="SENTRA Zero-Trust API Security Gateway")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -14,110 +525,203 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 1. GRAPH OWNERSHIP BASELINE (Who owns which Object ID)
-USER_OWNERSHIP_GRAPH = {
-    "user_101": {"order_1001", "order_1002"},
-    "user_102": {"order_2001", "order_2002"},
-    "admin_999": {"order_1001", "order_1002", "order_2001", "order_2002"}
-}
+UPSTREAM_URL = "http://localhost:9000"
+http_client: httpx.AsyncClient | None = None
+engine = DetectionEngine()
+policy = PolicyEngine()
+active_websockets: list[WebSocket] = []
 
-# 2. ROLE PERMISSIONS BASELINE (Who can call which Endpoint)
-ROLE_PERMISSIONS = {
-    "user": ["/api/orders"],
-    "admin": ["/api/orders", "/api/admin/config", "/api/admin/users"]
-}
 
-# 3. THREAT MEMORY LOGS (Stores real-time traffic for the UI Dashboard)
-THREAT_LOGS = []
-
-def analyze_security(user_id: str, role: str, path: str, object_id: str = None):
-    risk_score = 5
-    explanations = []
-    attack_type = "Normal Traffic"
-
-    # RULE 1: BFLA Check (Function Authorization)
-    allowed_paths = ROLE_PERMISSIONS.get(role, [])
-    if not any(path.startswith(allowed) for allowed in allowed_paths):
-        risk_score += 85
-        explanations.append(f"Role '{role}' attempted unauthorized privilege escalation to '{path}'")
-        attack_type = "OWASP API5: BFLA (Privilege Escalation)"
-
-    # RULE 2: BOLA Check (Object Authorization)
-    if object_id and user_id in USER_OWNERSHIP_GRAPH:
-        if object_id not in USER_OWNERSHIP_GRAPH[user_id] and role != "admin":
-            risk_score += 90
-            explanations.append(f"Graph Anomaly: '{user_id}' has no ownership edge to Object '{object_id}'")
-            attack_type = "OWASP API1: BOLA (ID Enumeration)"
-
-    is_allowed = risk_score < 70
-    explanation_str = " | ".join(explanations) if explanations else "Behavioral baseline and ownership graph verified."
-    return is_allowed, min(risk_score, 100), explanation_str, attack_type
-
-@app.middleware("http")
-async def zero_trust_middleware(request: Request, call_next):
-    start_time = time.time()
-    path = request.url.path
-    
-    # Ignore system routes
-    if path in ["/", "/docs", "/openapi.json", "/api/threat-metrics"]:
-        return await call_next(request)
-
-    # Read incoming identity headers
-    user_id = request.headers.get("X-User-ID", "user_101")
-    role = request.headers.get("X-Role", "user")
-    
-    # Extract Object ID if present in the URL (e.g. /api/orders/order_2001)
-    target_object_id = None
-    parts = path.strip("/").split("/")
-    if len(parts) >= 3 and parts[0] == "api" and parts[1] == "orders":
-        target_object_id = parts[2]
-
-    # Evaluate Request
-    is_allowed, risk_score, explanation, attack_type = analyze_security(
-        user_id, role, path, target_object_id
+@app.on_event("startup")
+async def startup():
+    global http_client
+    http_client = httpx.AsyncClient(
+        base_url=UPSTREAM_URL,
+        timeout=10.0,
+        limits=httpx.Limits(max_keepalive_connections=100),
     )
-    
-    latency_ms = round((time.time() - start_time) * 1000, 2)
 
-    # Save to Threat Logs for dashboard
-    THREAT_LOGS.append({
-        "timestamp": time.strftime("%H:%M:%S"),
-        "user_id": user_id,
-        "path": path,
-        "risk_score": risk_score,
-        "allowed": is_allowed,
-        "explanation": explanation,
-        "attack_type": attack_type,
-        "latency_ms": latency_ms
-    })
 
-    # BLOCK High-Risk Requests immediately
-    if not is_allowed:
+@app.on_event("shutdown")
+async def shutdown():
+    if http_client:
+        await http_client.aclose()
+
+
+@app.get("/_sentra/health")
+async def sentra_health():
+    return {"status": "ok", "uptime_s": time.time(), "engine_ready": True}
+
+
+@app.get("/_sentra/stats")
+async def sentra_stats():
+    lat = get_latency_stats()
+    total = len(EVENT_BUFFER)
+    blocked = sum(
+        1 for e in EVENT_BUFFER if e["verdict"]["decision"] == "BLOCK"
+    )
+    challenged = sum(
+        1
+        for e in EVENT_BUFFER
+        if e["verdict"]["decision"] == "CHALLENGE"
+    )
+    throttled = sum(
+        1 for e in EVENT_BUFFER if e["verdict"]["decision"] == "THROTTLE"
+    )
+    return {
+        "rps": 0.0,
+        "total_requests": total,
+        "blocked": blocked,
+        "challenged": challenged,
+        "throttled": throttled,
+        "incidents_open": len(engine.incidents()),
+        **lat,
+        "decisions": {
+            "ALLOW": total - (blocked + challenged + throttled),
+            "BLOCK": blocked,
+            "CHALLENGE": challenged,
+            "THROTTLE": throttled,
+        },
+        "labels": {},
+    }
+
+
+@app.get("/_sentra/events")
+async def sentra_events(limit: int = 200):
+    events = list(EVENT_BUFFER)[-limit:]
+    events.reverse()
+    return {"events": events}
+
+
+@app.get("/_sentra/incidents")
+async def sentra_incidents():
+    return {"incidents": engine.incidents()}
+
+
+@app.get("/_sentra/graph")
+async def sentra_graph():
+    return engine.snapshot().get("graph", {"nodes": [], "links": []})
+
+
+@app.get("/_sentra/policies")
+async def get_policies():
+    return {"policies": policy.rules, "yaml": yaml.dump(policy.rules)}
+
+
+@app.put("/_sentra/policies")
+async def update_policies(payload: dict):
+    with open("policies.yaml", "w", encoding="utf-8") as f:
+        f.write(payload.get("yaml", ""))
+    count = policy.reload()
+    return {"ok": True, "reloaded": count}
+
+
+@app.websocket("/_sentra/ws/live")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    active_websockets.append(websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        active_websockets.remove(websocket)
+
+
+# ==================== CATCH-ALL UPSTREAM PROXY ==================== #
+
+
+@app.api_route(
+    "/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"]
+)
+async def catch_all_proxy(
+    path: str, request: Request, background_tasks: BackgroundTasks
+):
+    event = await build_api_event(request)
+    event["identity"] = extract_identity(
+        request.headers.get("authorization")
+    )
+
+    verdict, duration_ms = execute_hot_path(event, engine, policy)
+    decision = verdict.get("decision", "ALLOW")
+
+    if decision == "BLOCK":
+        if (
+            verdict.get("risk_score", 0) >= 0.90
+            and event["identity"].get("token_id")
+        ):
+            QUARANTINED_TOKENS.add(event["identity"]["token_id"])
         return JSONResponse(
             status_code=403,
             content={
-                "status": "BLOCKED_BY_ZERO_TRUST_GATEWAY",
-                "risk_score": risk_score,
-                "attack_type": attack_type,
-                "explainability": explanation,
-                "latency_ms": latency_ms
-            }
+                "error": "Forbidden",
+                "sentra_incident_id": verdict["event_id"],
+                "reason": verdict["explanation"],
+            },
+            headers={"X-SENTRA-Latency-MS": str(duration_ms)},
         )
 
-    # Allow normal requests
-    return await call_next(request)
+    if decision == "CHALLENGE":
+        return JSONResponse(
+            status_code=401,
+            content={
+                "error": "StepUp Required",
+                "reason": verdict["explanation"],
+            },
+            headers={
+                "WWW-Authenticate": f'SENTRA-StepUp realm="mfa", challenge_id="{verdict["event_id"]}"',
+                "X-SENTRA-Latency-MS": str(duration_ms),
+            },
+        )
 
-# ------------ DUMMY ENDPOINTS ------------ #
+    if decision == "THROTTLE":
+        return JSONResponse(
+            status_code=429,
+            content={
+                "error": "Too Many Requests",
+                "reason": verdict["explanation"],
+            },
+            headers={
+                "Retry-After": "60",
+                "X-SENTRA-Latency-MS": str(duration_ms),
+            },
+        )
 
-@app.get("/api/orders/{order_id}")
-async def get_order(order_id: str):
-    return {"status": "200 OK", "data": f"Secret data for {order_id}"}
+    try:
+        url = f"/{path}"
+        req_headers = dict(request.headers)
+        req_headers.pop("host", None)
+        body = await request.body()
 
-@app.delete("/api/admin/users/{user_id}")
-async def delete_user(user_id: str):
-    return {"status": "200 OK", "message": f"User {user_id} deleted."}
+        assert http_client is not None
+        proxy_res = await http_client.request(
+            method=request.method,
+            url=url,
+            params=request.query_params,
+            content=body,
+            headers=req_headers,
+        )
 
-@app.get("/api/threat-metrics")
-async def get_metrics():
-    """Endpoint that our Streamlit Dashboard calls to fetch live logs."""
-    return {"logs": THREAT_LOGS[-50:]}
+        background_tasks.add_task(
+            engine.observe,
+            event
+            | {
+                "upstream": {
+                    "status": proxy_res.status_code,
+                    "resp_size": len(proxy_res.content),
+                    "latency_ms": duration_ms,
+                }
+            },
+            verdict,
+        )
+
+        return Response(
+            content=proxy_res.content,
+            status_code=proxy_res.status_code,
+            headers=dict(proxy_res.headers)
+            | {"X-SENTRA-Latency-MS": str(duration_ms)},
+        )
+    except Exception as exc:
+        return JSONResponse(
+            status_code=502,
+            content={"error": "Bad Gateway", "detail": str(exc)},
+        )
