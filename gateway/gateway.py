@@ -557,7 +557,9 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 
-UPSTREAM_URL = "http://localhost:9000"
+# The protected API this gateway sits in front of. Local dev runs mock_api on :9000;
+# in a deployment serve.py starts it on a loopback port and sets this to match.
+UPSTREAM_URL = os.environ.get("SENTRA_UPSTREAM_URL", "http://localhost:9000")
 http_client: httpx.AsyncClient | None = None
 engine = DetectionEngine()
 policy = PolicyEngine()
@@ -954,10 +956,37 @@ async def trigger_replay(payload: dict, background_tasks: BackgroundTasks):
     return {"ok": True, "fixture": fixture, "speed": speed}
 
 
+# A deployed gateway has no simulator aimed at it, so a dashboard that connects would
+# sit at zero events forever. When SENTRA_AUTOREPLAY names a fixture, the first viewer
+# to connect kicks off a replay of it -- still real scoring by the real engine, just fed
+# from a recorded attack session instead of live simulator traffic. Off unless set, so
+# local runs behave exactly as before.
+AUTOREPLAY_FIXTURE = os.environ.get("SENTRA_AUTOREPLAY", "")
+AUTOREPLAY_SPEED = float(os.environ.get("SENTRA_AUTOREPLAY_SPEED", "10"))
+_autoreplay_task: asyncio.Task | None = None
+
+
+async def maybe_start_autoreplay() -> None:
+    global _autoreplay_task
+    if not AUTOREPLAY_FIXTURE:
+        return
+    # One replay at a time -- later viewers join the session already in progress
+    # rather than each starting their own competing stream.
+    if _autoreplay_task is not None and not _autoreplay_task.done():
+        return
+    fixture_path = os.path.join(FIXTURES_DIR, AUTOREPLAY_FIXTURE)
+    if not os.path.exists(fixture_path):
+        print(f"[SENTRA] autoreplay fixture not found, skipping: {fixture_path}")
+        return
+    print(f"[SENTRA] viewer connected -- starting autoreplay of {AUTOREPLAY_FIXTURE}")
+    _autoreplay_task = asyncio.create_task(run_replay(fixture_path, AUTOREPLAY_SPEED))
+
+
 @app.websocket("/_sentra/ws/live")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     active_websockets.append(websocket)
+    await maybe_start_autoreplay()
     try:
         while True:
             await websocket.receive_text()

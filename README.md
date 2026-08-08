@@ -120,9 +120,16 @@ on adversarially-realistic benign traffic is the harder, more meaningful claim.
 
 ## Demo
 
-See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for a step-by-step guide, or open the
-dashboard in replay mode (the deployed build defaults to this — no backend required)
-to watch a real recorded attack session play out.
+See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for a step-by-step guide.
+
+The deployed dashboard talks to a real deployed backend — the gateway, the detection
+engine, and the vulnerable target API all running live — so every verdict, risk
+score, and incident on the page was computed on the spot, not replayed from a
+recording. See [docs/GO_LIVE_GUIDE.md](docs/GO_LIVE_GUIDE.md) for how it's deployed
+(backend on Railway, dashboard on Vercel).
+
+The dashboard also has `mock` and `replay` modes behind the same interface, used for
+offline development and as a fallback if the backend is unreachable.
 
 ## Team
 

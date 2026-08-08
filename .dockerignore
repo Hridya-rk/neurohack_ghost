@@ -1,0 +1,18 @@
+.git
+.gitignore
+.claude
+.run-logs
+logs
+**/__pycache__
+**/*.pyc
+.venv
+venv
+
+# The dashboard ships to Vercel, not into the backend image.
+dashboard
+
+# Local-only tooling and writeups.
+start.ps1
+stop.ps1
+docs
+README.md

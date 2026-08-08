@@ -1,7 +1,8 @@
 # SENTRA — Go-Live Guide
 
-One document: run it locally, record the demo video, deploy to Vercel. Follow in
-order — each part assumes the previous one is done.
+One document: run it locally, record the demo video, deploy the backend to Railway,
+then point the Vercel dashboard at it. Follow in order — each part assumes the
+previous one is done.
 
 ---
 
@@ -122,16 +123,93 @@ in this demo." (True — and worth saying, because it's rare.)
 
 ---
 
-## Part 3 — Deploying the dashboard to Vercel
+## Part 3 — Deploying the backend to Railway
 
-The gateway is stateful (in-memory, single process) — it can't be deployed to
-Vercel as-is. So the **dashboard ships in "replay" mode**: it plays back a real
-recorded attack session (captured earlier in this session, sitting in
-`dashboard/public/session/*.json`) with no backend needed at all. Every view reads
-that replay exactly like it would read a live gateway — same code path, just a
-different data source.
+The gateway is stateful (in-memory, single process, long-lived WebSockets), so it
+can't run on Vercel's serverless functions. It needs a normal always-on container —
+that's Railway. Render's free tier sleeps after inactivity and takes ~50s to wake,
+which is fatal when a judge opens the link cold; Railway keeps the process up.
 
-### Step 1 — Confirm the build is clean (you've already done this once, but re-check)
+What deploys: `mock_api` (the protected API), the gateway, and the detection engine,
+all in one container started by `serve.py`. It runs mock_api on a loopback port,
+waits for it to be healthy, then starts the gateway on Railway's `$PORT` pointed at
+it — the same ordering `start.ps1` does locally, and for the same reason (the
+gateway bootstraps real account-ownership data from the upstream at startup).
+
+### Step 1 — Push the deployment files
+
+`Dockerfile`, `railway.json`, `serve.py`, and `requirements-deploy.txt` must be on
+your default branch before Railway can build:
+
+```bash
+git add -A && git commit -m "Add backend deployment (Railway)" && git push
+```
+
+### Step 2 — Create the Railway service
+
+1. Go to [railway.app](https://railway.app) → sign in with GitHub.
+2. **New Project → Deploy from GitHub repo** → pick this repo.
+3. Railway reads `railway.json`, sees the `Dockerfile`, and starts building. First
+   build takes ~3–5 minutes (scikit-learn is the slow part).
+
+### Step 3 — Set the environment variables
+
+In the service → **Variables**, add:
+
+| Variable | Value |
+|---|---|
+| `SENTRA_AUTOREPLAY` | `attack_events.jsonl` |
+| `SENTRA_ALLOWED_ORIGINS` | your Vercel URL, e.g. `https://sentra-dashboard.vercel.app` |
+| `SENTRA_JWT_SECRET` | any long random string |
+
+`SENTRA_AUTOREPLAY` is the one that makes the demo work unattended: nothing is
+aiming traffic at a deployed gateway, so without it a visitor sees an empty
+dashboard. With it set, the first viewer to connect kicks off a replay of the
+recorded attack fixture — scored live by the real engine, not canned results. Set
+`SENTRA_ALLOWED_ORIGINS` only after Part 4 gives you the real Vercel URL; until
+then leave it unset (it defaults to `*`).
+
+### Step 4 — Get the public URL and verify
+
+Service → **Settings → Networking → Generate Domain**. You'll get something like
+`https://sentra-production.up.railway.app`. Then:
+
+```bash
+curl https://YOUR-RAILWAY-URL/_sentra/health
+```
+
+Must return `{"status":"ok",...}`. If it 502s, the container is probably still
+doing engine warmup — give it ~30s and retry. Check **Deployments → Logs** for
+`warmup complete` and `live ownership bootstrap: seeded N`.
+
+---
+
+## Part 4 — Pointing the dashboard at it on Vercel
+
+The dashboard defaults to `replay` mode in a production build (a recorded session in
+`dashboard/public/session/*.json`, no backend needed). Now that there *is* a backend,
+three environment variables switch it to live — same code path either way, just a
+different data source, so nothing else has to change.
+
+### Step 1 — Set the environment variables in Vercel
+
+Vercel project → **Settings → Environment Variables**, scope **Production**:
+
+| Variable | Value |
+|---|---|
+| `VITE_MODE` | `live` |
+| `VITE_API_BASE` | `https://YOUR-RAILWAY-URL` |
+| `VITE_WS_URL` | `wss://YOUR-RAILWAY-URL/_sentra/ws/live` |
+
+Two things bite here: the WebSocket URL is `wss://` (not `ws://`) because the page
+is served over HTTPS and browsers refuse a plaintext socket from a secure page; and
+`VITE_API_BASE` must have **no trailing slash**, since the client appends
+`/_sentra/...` directly to it.
+
+These are baked in at build time, not read at runtime — so after setting them you
+have to **redeploy**, not just reload.
+
+### Step 2 — Confirm the build is clean
 
 ```bash
 cd dashboard
@@ -139,23 +217,29 @@ npm run build
 ```
 Must finish with no red errors. (Chunk-size warnings are fine, ignore those.)
 
-### Step 2 — Preview it locally exactly as it'll look deployed
+### Step 3 — Preview it locally against the deployed backend
 
 ```bash
-npm run preview
+VITE_MODE=live VITE_API_BASE=https://YOUR-RAILWAY-URL VITE_WS_URL=wss://YOUR-RAILWAY-URL/_sentra/ws/live npm run build && npm run preview
 ```
-Open the URL it prints. You should see the **REPLAY** badge, the banner ("Replay of
-a recorded attack session..."), and traffic streaming from the captured session —
-no backend running, and it still works. If this looks right, you're ready to deploy.
 
-### Step 3 — Log into Vercel (one-time)
+Open the URL it prints. You should see the **LIVE** badge and traffic streaming from
+the real backend. If this works, the deploy will work.
+
+### Step 4 — Lock down CORS
+
+Go back to Railway and set `SENTRA_ALLOWED_ORIGINS` to your exact Vercel URL (no
+trailing slash). Leaving it at `*` works but is a bad look on a security project
+that a human is grading.
+
+### Step 5 — Log into Vercel (one-time)
 
 ```bash
 vercel login
 ```
 Follow the prompt (email → confirmation link in your inbox → click it).
 
-### Step 4 — Deploy
+### Step 6 — Deploy
 
 ```bash
 npx vercel --prod
@@ -173,21 +257,23 @@ First time, it'll ask a few questions:
 It builds and deploys. At the end it prints your live URL, something like
 `https://sentra-dashboard-xxxx.vercel.app`.
 
-### Step 5 — Verify the deployed site
+### Step 7 — Verify the deployed site
 
 Open that URL in an incognito/private window (so you're not accidentally testing
 against your own local session). Confirm:
-- REPLAY badge and banner are visible
-- Traffic is streaming
+- **LIVE** badge is visible (not REPLAY — if it says REPLAY, the env vars didn't
+  make it into the build; re-check Step 1 and redeploy)
+- Traffic is streaming in within a few seconds of the page loading
 - Clicking into Incidents shows a real incident with a narrative
-- The RESTART button in the banner replays the session from the top
+- Open the browser console (F12) — no CORS errors, no failed WebSocket
 
-### Step 6 — Update the README with your real URL
+### Step 8 — Update the README with your real URLs
 
 Open `README.md` and add a `Live demo:` line near the top (right under the docs
-links) pointing at your real Vercel URL.
+links) pointing at your Vercel URL, plus the Railway health URL — a judge checking
+whether the backend is real will go looking for exactly that.
 
-### Step 7 — Commit and push
+### Step 9 — Commit and push
 
 Everything up to this point has been sitting uncommitted on your machine. Now's the
 time:
@@ -207,6 +293,17 @@ git push
 - **Site deploys but shows a blank page** → open the browser console (F12) on the
   deployed URL and check for a red error — it's almost always a wrong asset base
   path or a failed import, both visible right there in the console message.
+- **Site loads but sits at zero traffic** → check `SENTRA_AUTOREPLAY` is set on
+  Railway. Without it nothing is generating traffic against the deployed gateway.
+- **Console shows a CORS error** → `SENTRA_ALLOWED_ORIGINS` on Railway doesn't
+  exactly match the origin the browser is on. It must be scheme + host with no
+  trailing slash, and Vercel preview deployments get a *different* host than
+  production.
+- **WebSocket fails but HTTP works** → `VITE_WS_URL` is probably `ws://` instead of
+  `wss://`, or missing the `/_sentra/ws/live` path.
+- **Railway build fails on scikit-learn** → confirm it's building from the
+  `Dockerfile` (Python 3.12 slim, prebuilt wheels) and not Nixpacks with a different
+  Python version.
 
 ---
 
@@ -215,5 +312,9 @@ git push
 | Need | Command |
 |---|---|
 | Start everything locally | See Part 1 |
+| Start the whole backend as one process | `py serve.py` (mock_api + gateway together, like the deploy does) |
 | Re-run an attack for a fresh demo | `py -m simulator.run --scenario mixed --target http://localhost:8080 --rate 3 --duration 60` |
 | Redeploy after any dashboard change | `cd dashboard && npm run build && npx vercel --prod` |
+| Redeploy the backend | `git push` — Railway rebuilds on push to the default branch |
+| Check the backend is alive | `curl https://YOUR-RAILWAY-URL/_sentra/health` |
+| Throw a real attack at the deployed gateway | `py -m simulator.run --scenario mixed --target https://YOUR-RAILWAY-URL --rate 3 --duration 60` |

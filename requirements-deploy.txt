@@ -1,0 +1,14 @@
+# Runtime dependencies for the deployed backend (mock_api + gateway + engine).
+# This is requirements.txt minus matplotlib and psutil, which are only imported by
+# benchmarks/ and would add minutes to every image build. Use requirements.txt for
+# local development — it is the superset.
+fastapi
+uvicorn[standard]
+websockets
+httpx
+PyJWT
+pyyaml
+scikit-learn
+networkx
+numpy
+anthropic
