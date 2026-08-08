@@ -25,7 +25,7 @@ not an oversight; see **Scaling Model** below for what it costs.
 ## Request Lifecycle Sequence
 
 Measured timings from `docs/BENCHMARK_REPORT.md` (in-process engine, warmed up,
-N=50,000), not estimates. `~` marks the one step I didn't isolate a number for.
+N=50,000), not estimates. `~` marks steps without an isolated measurement.
 
 ```mermaid
 sequenceDiagram
@@ -98,7 +98,8 @@ latency (measured). The in-process engine alone sustains ~700 req/s single-threa
   environment — see `docs/BENCHMARK_REPORT.md` Section 3 for the specific
   measurement confound (client-side load generator bottleneck on Windows, confirmed
   by testing 1 vs 4 gateway worker processes with no throughput difference). The
-  in-process engine number above is the only throughput figure I'd stand behind.
+  in-process engine number above is the only throughput figure we're confident
+  standing behind.
 
 If this needs to scale beyond one instance, the state currently held in
 `DetectionEngine`'s in-memory dicts (`owner_of`, `role_routes`, sequence transition

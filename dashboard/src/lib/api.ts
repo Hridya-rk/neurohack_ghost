@@ -15,8 +15,9 @@ import type {
   ExecutiveReport, HuntResult, Verdict
 } from './types'
 import {
-  generateIncidents, generateGraph, generateExecutiveReport,
+  generateIncidents, generateGraph,
   generateStats, generateEvent, createReplayStream,
+  computeExecutiveReport, computeHuntResult,
 } from './mock'
 
 const DEFAULT_MODE = import.meta.env.PROD ? 'replay' : 'live'
@@ -171,25 +172,38 @@ export async function updatePolicies(yaml: string): Promise<{ ok: boolean; reloa
 }
 
 // ── Threat hunt ───────────────────────────────────────────────────────────────
-// Not part of the captured session (cut-list item) -- falls back to the same
-// canned response mock mode uses rather than hitting a live endpoint that doesn't exist.
+// Real filtering over real events in every mode -- no fixed canned answer regardless
+// of query. Live mode hits a real backend endpoint if one exists; if not (it isn't
+// built yet), it falls through to the same real local filter as mock/replay rather
+// than a 404.
 export async function hunt(query: string): Promise<HuntResult> {
+  const events = IS_REPLAY ? (await loadSession()).events : _events
   if (IS_MOCK || IS_REPLAY) {
-    await new Promise(r => setTimeout(r, 800))
-    const events = IS_REPLAY ? (await loadSession()).events : _events
-    return {
-      answer: `Threat hunt analysis for: "${query}"\n\nFound 3 suspicious patterns matching your query. The primary actor (attacker_0) accessed 47 accounts not in their ownership set. IP 185.220.101.34 is associated with the Tor exit node network. Recommend immediate token revocation and IP block.`,
-      events: events.filter(e => e.verdict && e.verdict.risk_score > 0.5).slice(0, 5),
-    }
+    await new Promise(r => setTimeout(r, 300))
+    return computeHuntResult(query, events)
   }
-  return apiFetch('/hunt', { method: 'POST', body: JSON.stringify({ query }) })
+  try {
+    return await apiFetch<HuntResult>('/hunt', { method: 'POST', body: JSON.stringify({ query }) })
+  } catch {
+    return computeHuntResult(query, events)
+  }
 }
 
 // ── Executive report ──────────────────────────────────────────────────────────
-// Also not part of the captured session (cut-list item) -- same fallback as above.
+// Computed from real data in every mode -- never a fixed narrative with numbers that
+// can't match what the rest of the dashboard is showing.
 export async function fetchExecutiveReport(): Promise<ExecutiveReport> {
-  if (IS_MOCK || IS_REPLAY) return generateExecutiveReport()
-  return apiFetch('/report/executive')
+  if (IS_MOCK) return computeExecutiveReport(_events, _stats, generateIncidents())
+  if (IS_REPLAY) {
+    const session = await loadSession()
+    return computeExecutiveReport(session.events, session.stats, session.incidents)
+  }
+  try {
+    return await apiFetch<ExecutiveReport>('/report/executive')
+  } catch {
+    const [events, stats, incidents] = await Promise.all([fetchEvents(500), fetchStats(), fetchIncidents()])
+    return computeExecutiveReport(events, stats, incidents)
+  }
 }
 
 // ── Replay trigger (live mode only -- asks a real gateway to replay a fixture) ──

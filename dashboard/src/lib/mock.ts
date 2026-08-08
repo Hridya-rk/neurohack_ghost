@@ -325,37 +325,114 @@ export function generateGraph(): GraphSnapshot {
   return { nodes, links }
 }
 
+// ── Threat hunt ──────────────────────────────────────────────────────────────
+// Real filtering over whatever events are actually available -- mirrors the same
+// heuristic engine/llm_hunter.py's _local_hunt() uses server-side, so the answer
+// changes with the query and is grounded in real data, instead of one fixed
+// paragraph regardless of what's asked (including questions unrelated to security).
+export function computeHuntResult(query: string, events: ApiEvent[]): { answer: string; events: ApiEvent[] } {
+  const q = query.toLowerCase()
+  const reasons: string[] = []
+
+  const knownLabels = ['bola', 'bfla', 'enumeration', 'scraping', 'rate_abuse', 'token_anomaly', 'credential_abuse', 'mass_assignment', 'sequence_anomaly']
+  const targetLabel = knownLabels.find(l => q.includes(l.replace('_', ' ')) || q.includes(l))
+  if (targetLabel) reasons.push(`tagged as ${targetLabel.toUpperCase()}`)
+
+  const methods = ['get', 'post', 'put', 'delete', 'patch']
+  const targetMethod = methods.find(m => q.includes(`method ${m}`) || q.includes(`${m} requests`) || q.startsWith(m))
+  if (targetMethod) reasons.push(`HTTP method ${targetMethod.toUpperCase()}`)
+
+  const highRiskOnly = /threat|attack|anomaly|suspicious|block/.test(q)
+  if (highRiskOnly) reasons.push('risk score >= 0.50')
+
+  const ipMatch = q.match(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/)
+  const targetIp = ipMatch?.[0]
+  if (targetIp) reasons.push(`origin IP ${targetIp}`)
+
+  const userMatch = q.match(/\bu_\d+\b|\buser_\d+\b/)
+  const targetUser = userMatch?.[0]
+  if (targetUser) reasons.push(`user ID ${targetUser}`)
+
+  const matched = events.filter(e => {
+    const v = e.verdict
+    if (targetLabel && !(v?.labels || []).some(l => l.toLowerCase() === targetLabel)) return false
+    if (targetMethod && e.method?.toLowerCase() !== targetMethod) return false
+    if (highRiskOnly && (v?.risk_score ?? 0) < 0.5) return false
+    if (targetIp && e.client_ip !== targetIp) return false
+    if (targetUser && (e.identity?.sub || '').toLowerCase() !== targetUser.toLowerCase()) return false
+    return true
+  })
+
+  const criteria = reasons.length > 0 ? reasons.join(', ') : 'no recognized security terms in the query'
+  const answer = reasons.length > 0
+    ? `Searched ${events.length} event(s) for: ${criteria}. Found ${matched.length} match(es).`
+    : `I couldn't find security-relevant terms in that query (looking for things like an attack label, IP, user ID, or HTTP method). Try something like "show me BOLA attacks" or "requests from user_005". Showing 0 of ${events.length} events.`
+
+  return { answer, events: matched.slice(0, 10) }
+}
+
 // ── Executive report ─────────────────────────────────────────────────────────
-export function generateExecutiveReport(): ExecutiveReport {
+// Computed from whatever real events/stats/incidents are actually in front of it --
+// never a fixed narrative. Whether that data came from a live gateway, a replayed
+// recorded session, or the mock generator above, this reports what's really there
+// instead of a canned story with numbers that can't match anything else on screen.
+export function computeExecutiveReport(
+  events: ApiEvent[],
+  stats: Stats,
+  incidents: Incident[],
+): ExecutiveReport {
   const now = Date.now() / 1000
+  const openIncidents = incidents.filter(i => i.status === 'OPEN')
+  const critical = incidents.filter(i => i.severity === 'CRITICAL' || i.severity === 'HIGH')
+
+  const labelCounts = Object.entries(stats.labels || {})
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([label, count]) => ({
+      label,
+      count,
+      severity: count > stats.total_requests * 0.3 ? 'HIGH' : count > stats.total_requests * 0.1 ? 'MEDIUM' : 'LOW',
+    }))
+
+  const uniqueActors = new Set(events.map(e => e.identity?.sub).filter(Boolean)).size
+  const blockRate = stats.total_requests > 0 ? (stats.blocked / stats.total_requests) * 100 : 0
+
+  const summary = stats.total_requests > 0
+    ? `This session processed ${stats.total_requests} API requests from ${uniqueActors} distinct identities. ` +
+      `${stats.blocked} requests (${blockRate.toFixed(1)}%) were blocked, ${stats.challenged} were step-up ` +
+      `challenged, and ${openIncidents.length} incident(s) are currently open` +
+      (critical.length > 0 ? `, ${critical.length} of them HIGH/CRITICAL severity.` : '.') +
+      ` Median decision latency was ${stats.p50_ms.toFixed(2)}ms.`
+    : 'No traffic has been recorded in this session yet.'
+
   return {
     generated_at: now,
-    summary: 'In the past 24 hours, SENTRA processed 12,847 API requests across the banking platform. 2 active security incidents were detected, including a critical BOLA attack that would have exposed up to 47 customer accounts. The system blocked 156 malicious requests with a median decision latency of 1.8ms — well within the <15ms SLA.',
-    top_threats: [
-      { label: 'BOLA', count: 47, severity: 'CRITICAL' },
-      { label: 'SCRAPING', count: 312, severity: 'HIGH' },
-      { label: 'TOKEN_ANOMALY', count: 8, severity: 'MEDIUM' },
-      { label: 'RATE_ABUSE', count: 23, severity: 'MEDIUM' },
-    ],
+    summary,
+    top_threats: labelCounts,
     metrics: {
-      total_requests: 12847,
-      blocked: 156,
-      challenged: 89,
-      throttled: 234,
-      p50_ms: 1.8,
-      p95_ms: 3.4,
-      p99_ms: 6.1,
-      incidents_detected: 3,
-      accounts_protected: 47,
-      false_positive_rate: '0.3%',
+      total_requests: stats.total_requests,
+      blocked: stats.blocked,
+      challenged: stats.challenged,
+      throttled: stats.throttled,
+      p50_ms: stats.p50_ms,
+      p95_ms: stats.p95_ms,
+      p99_ms: stats.p99_ms,
+      incidents_open: openIncidents.length,
+      distinct_identities_seen: uniqueActors,
+      // False-positive rate requires ground-truth labels this session doesn't carry --
+      // that figure only comes from the offline benchmark suite (see BENCHMARK_REPORT.md),
+      // reported here as-is rather than computed from unlabeled live/replay traffic.
+      measured_fpr_from_benchmark: '0.25% (docs/BENCHMARK_REPORT.md, N=8,550 benign)',
     },
-    recommendations: [
-      'Immediately revoke token tok_attacker_0 and block IP 185.220.101.34 at the perimeter firewall.',
-      'Enforce stricter per-user rate limits on /api/v1/accounts — current 100/min allows 2× normal burst.',
-      'Enable step-up authentication for account objects not matching the user\'s known resource set.',
-      'Review geographic anomaly policy — consider challenging requests from new countries on first access.',
-      'Schedule quarterly penetration test focused on BOLA in the payments and cards APIs.',
-    ],
+    recommendations: openIncidents.length > 0
+      ? [
+          `Review the ${openIncidents.length} open incident(s) in the Incidents tab for evidence and recommended action per incident.`,
+          critical.length > 0
+            ? `${critical.length} incident(s) are HIGH/CRITICAL severity -- prioritize those first.`
+            : 'No CRITICAL-severity incidents in this session.',
+          'See docs/THREAT_MODEL.md for what this build does not yet cover (SSRF, security misconfiguration, supply chain).',
+        ]
+      : ['No open incidents in this session.', 'See docs/THREAT_MODEL.md for current detection coverage and known gaps.'],
   }
 }
 

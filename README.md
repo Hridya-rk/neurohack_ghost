@@ -3,24 +3,22 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Hackathon_MVP-success" alt="Status Badge"/>
   <img src="https://img.shields.io/badge/p99_latency-2.57ms-blue" alt="Latency Badge"/>
-  <img src="https://img.shields.io/badge/Recall-100%25_at_0.25%25_FPR-orange" alt="Accuracy Badge"/>
+  <img src="https://img.shields.io/badge/False_Positives-0.25%25_on_hard_negatives-orange" alt="Accuracy Badge"/>
 </p>
 
 > Never trust a valid token. Continuously verify the behaviour behind it.
 
-**Live demo:** _[placeholder — deployed dashboard URL]_
-**Demo video:** _[placeholder]_
 **Docs:** [Architecture](docs/ARCHITECTURE.md) · [Threat Model](docs/THREAT_MODEL.md) · [Benchmark Report](docs/BENCHMARK_REPORT.md)
 
-## 🚨 The Problem
+## The Problem
 
 Broken Object Level Authorization (BOLA) is the #1 OWASP API threat, responsible for massive data breaches worldwide. Traditional Web Application Firewalls (WAFs) are blind to BOLA. They look for malicious signatures like SQL injection strings, but a BOLA attack uses a perfectly valid token and a normal-looking API request. To a WAF, an attacker stealing millions of records looks exactly like a power user.
 
-## 🛡️ The Solution
+## The Solution
 
 SENTRA is an API security gateway powered by **behavioral identity profiling**. Instead of matching static signatures, SENTRA sits in front of your API, maps every request to an identity, and builds a real-time behavioral graph — who owns what, who calls which endpoints, how fast, in what order. By analyzing resource ownership, sequence, and access patterns, SENTRA catches logical flaws like BOLA and BFLA that have valid syntax and a valid token, without a single regex.
 
-## 🚀 Quick Start
+## Quick Start
 
 Requires Python 3.11+ and Node 18+.
 
@@ -46,7 +44,7 @@ python -m simulator.run --scenario bola --target http://localhost:8080 --rate 3 
 
 Open http://localhost:5173 and watch the Live Traffic / Incidents views while the attack runs.
 
-## 🏗️ Architecture
+## Architecture
 
 ```mermaid
 graph TD
@@ -63,7 +61,7 @@ The engine and gateway are a single process with in-memory state — no external
 in this build. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full request
 lifecycle, per-stage timings, and known scaling limits of this design.
 
-## ⚔️ WAF vs SENTRA — measured, not estimated
+## WAF vs SENTRA — measured, not estimated
 
 Real 41-regex signature WAF vs the real SENTRA engine, same 1,500-attack / 8,550-benign
 dataset. Full methodology in [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md).
@@ -82,15 +80,29 @@ dataset. Full methodology in [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md
 The signature WAF can't see any of this — every attack above uses a syntactically valid
 request and a valid token. There's nothing for a regex to match.
 
-## 📊 Benchmark Highlights — all measured (see [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md))
+**The 100% detection number is real, but we're not the ones who'd lead with it** — we
+wrote both the attack generator and the detectors, so a detector built to catch the
+exact pattern its own paired generator produces isn't a hard test. The number we'd
+defend under questioning is the **0.25% false-positive rate**: it was measured against
+deliberately-planted hard negatives (a support agent legitimately crossing tenant
+boundaries to service customers — exactly the traffic that should *not* be blocked),
+it's not the number our own generator was optimized to produce, and getting it there
+cost two real bug fixes (see `docs/BENCHMARK_REPORT.md` Section 7). Low false positives
+on adversarially-realistic benign traffic is the harder, more meaningful claim.
 
+## Benchmark Highlights — all measured (see [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md))
+
+- **False-positive rate: 0.25%** on deliberately-planted hard negatives (N=8,550
+  benign) — the number worth defending, not the recall figure below
 - **p99 decision latency:** 2.57 ms (in-process, warmed up, N=50,000)
-- **Detection:** 100% recall at 0.25% false-positive rate (N=10,050)
+- **Detection:** 100% recall on our own generated attack fixtures (N=1,500) — real,
+  but self-generated attacks/detectors sharing a design (e.g. both look for
+  consecutive-ID walks) make this a softer claim than the FPR above
 - **Throughput:** ~700 req/s single-threaded, in-process. *(End-to-end gateway
   throughput was also measured but has a confirmed measurement confound in this dev
   environment — see the report before quoting a gateway-level number.)*
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 .
@@ -106,12 +118,12 @@ request and a valid token. There's nothing for a regex to match.
 └── simulator/        # Attack simulators + benign traffic / fixture generator
 ```
 
-## 🎬 Demo
+## Demo
 
 See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for a step-by-step guide, or open the
 dashboard in replay mode (the deployed build defaults to this — no backend required)
 to watch a real recorded attack session play out.
 
-## 👥 Team
+## Team
 
-Built at NeuroHack.
+Built by a team of four at NeuroHack.

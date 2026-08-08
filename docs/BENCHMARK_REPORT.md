@@ -1,6 +1,6 @@
 # SENTRA Benchmark Report
 
-> Generated: 2026-08-08 (Stage 5)
+> Last updated: 2026-08-08
 > All figures below are measured, not estimated. See Section 6 for exactly how.
 
 ---
@@ -45,8 +45,8 @@ concurrency, 5 seconds sustained per level.
 | 50 | 1037.9 ms | 46.2 req/s | 403.7 ms | 634.3 ms |
 | 200 | 4018.8 ms | 71.4 req/s | 2399.1 ms | 1619.7 ms |
 
-**These throughput numbers are real but I don't trust them as SENTRA's ceiling, and
-you shouldn't either.** I isolated the bottleneck: hitting a trivial endpoint that does
+**These throughput numbers are real, but we don't treat them as SENTRA's ceiling, and
+you shouldn't either.** We isolated the bottleneck: hitting a trivial endpoint that does
 no engine work at all (`/_sentra/health`) caps at the same ~270-340 req/s regardless of
 concurrency, and running the gateway with 4 worker processes instead of 1 made *zero*
 measurable difference (271 vs 341 req/s at c=10, near-identical at every level). That
@@ -55,15 +55,15 @@ load generator itself: a single Python process on Windows using the default asyn
 event loop (no `uvloop` — it's Unix-only) issuing many concurrent HTTP client requests.
 This is a known weak point for that combination, not a server-side ceiling.
 
-**What I can say for certain:** the in-process engine (Section 2) sustains ~700 req/s
+**What we can say for certain:** the in-process engine (Section 2) sustains ~700 req/s
 single-threaded with sub-3ms p99 decision latency. The gateway's *added* latency over
 calling the upstream directly grows with concurrency (16ms → 1.6s from c=1 to c=200),
 which is real and worth investigating further, but the absolute throughput ceiling
 above is **not measured reliably** in this environment — a proper load test would need
 a dedicated tool (`wrk`, `k6`, `hey`, multi-process `locust`) or a Linux host with
-`uvloop`, neither of which I have here. I'm reporting the numbers because you asked
-for real measurements, not estimates, but flagging plainly that this specific one has
-a confound I couldn't remove.
+`uvloop`, neither of which was available here. These numbers are included because
+they're real measurements rather than estimates, with the confound flagged plainly
+rather than smoothed over.
 
 ## 4. Detection Accuracy
 
@@ -133,7 +133,7 @@ false-positive rate (see Section 7 for how that got fixed from an initial 16.2%)
   from).
 - **Engine always warmed up before scoring**, matching the live gateway's startup
   behavior. Two of the three benchmark scripts (`latency.py`, `accuracy.py`) did **not**
-  do this before I fixed them — `latency.py` was measuring an engine with no isolation-
+  do this before it was fixed — `latency.py` was measuring an engine with no isolation-
   forest model loaded at all (anomaly scores always 0.0), and both scripts would have
   badly understated BOLA/BFLA recall with no ownership/role history to compare against.
 - **Blocked requests never "observe" a real upstream response**, matching the live
@@ -173,16 +173,20 @@ behavior-based detector with no way to distinguish "attacker walking IDs" from
 "coincidentally sequential legitimate queue." That's an inherent, acceptable trade-off
 of this detection approach, not a bug.
 
-## 8. The three headline numbers
+## 8. The three headline numbers — and which one to actually lead with
 
 | | |
 |---|---|
+| **False-positive rate** | **0.25%** on deliberately-planted hard negatives (N=8,550 benign) — **lead with this one.** It's not the number our own attack generator was built to produce, it's harder to fake, and reaching it cost two real bug fixes (Section 7). |
 | **p99 decision latency** | **2.57 ms** (in-process, warmed up, N=50,000) |
-| **Sustained throughput** | **~700 req/s single-threaded in-process** — I'd say this one on stage, not the end-to-end gateway number, which has a confirmed measurement confound (Section 3) |
-| **Recall @ FPR** | **100% recall at 0.25% FPR** (N=10,050) |
+| **Recall** | 100% on our own generated attack fixtures (N=1,500) — real, but we wrote both the generator and the detectors, and both look for the same consecutive-ID pattern (`generate_fixtures.py` emits it, `bola.py` looks for it). Mention it, don't open with it. |
+
+Sustained throughput is deliberately not on this list — see Section 3, the end-to-end
+gateway number has a confirmed measurement confound that couldn't be removed, and the
+in-process figure (~700 req/s single-threaded) isn't a headline-worthy claim on its own.
 
 ---
 
 *Report generated from real runs of `benchmarks/latency.py`, `benchmarks/accuracy.py`,
-and `benchmarks/waf_baseline.py` on 2026-08-08. Raw output pasted to chat alongside
-this report.*
+and `benchmarks/waf_baseline.py` on 2026-08-08. Re-run any of them directly to
+reproduce these numbers.*

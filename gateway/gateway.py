@@ -715,6 +715,130 @@ async def sentra_graph():
     return engine.snapshot().get("graph", {"nodes": [], "links": []})
 
 
+@app.get("/_sentra/report/executive")
+async def sentra_executive_report():
+    """Computed from whatever real traffic this session actually has -- never a
+    fixed narrative with numbers that can't match /_sentra/stats."""
+    events = list(EVENT_BUFFER)
+    stats = compute_stats()
+    incidents = engine.incidents()
+    open_incidents = [i for i in incidents if i.get("status") == "OPEN"]
+    critical = [i for i in incidents if i.get("severity") in ("CRITICAL", "HIGH")]
+    unique_actors = len({
+        e.get("identity", {}).get("sub") for e in events if e.get("identity", {}).get("sub")
+    })
+    total = stats["total_requests"]
+    block_rate = (stats["blocked"] / total * 100) if total else 0.0
+
+    if total:
+        summary = (
+            f"This session processed {total} API requests from {unique_actors} distinct identities. "
+            f"{stats['blocked']} requests ({block_rate:.1f}%) were blocked, {stats['challenged']} were "
+            f"step-up challenged, and {len(open_incidents)} incident(s) are currently open"
+            + (f", {len(critical)} of them HIGH/CRITICAL severity." if critical else ".")
+            + f" Median decision latency was {stats['p50_ms']:.2f}ms."
+        )
+    else:
+        summary = "No traffic has been recorded in this session yet."
+
+    top_threats = sorted(stats["labels"].items(), key=lambda kv: -kv[1])[:5]
+
+    return {
+        "generated_at": time.time(),
+        "summary": summary,
+        "top_threats": [
+            {
+                "label": label,
+                "count": count,
+                "severity": "HIGH" if total and count > total * 0.3 else "MEDIUM" if total and count > total * 0.1 else "LOW",
+            }
+            for label, count in top_threats
+        ],
+        "metrics": {
+            "total_requests": total,
+            "blocked": stats["blocked"],
+            "challenged": stats["challenged"],
+            "throttled": stats["throttled"],
+            "p50_ms": stats["p50_ms"],
+            "p95_ms": stats["p95_ms"],
+            "p99_ms": stats["p99_ms"],
+            "incidents_open": len(open_incidents),
+            "distinct_identities_seen": unique_actors,
+            # Requires ground-truth labels this live session doesn't carry -- that
+            # figure only comes from the offline benchmark suite.
+            "measured_fpr_from_benchmark": "0.25% (docs/BENCHMARK_REPORT.md, N=8,550 benign)",
+        },
+        "recommendations": (
+            [f"Review the {len(open_incidents)} open incident(s) in the Incidents tab for evidence and recommended action per incident."]
+            + ([f"{len(critical)} incident(s) are HIGH/CRITICAL severity -- prioritize those first."] if critical else ["No CRITICAL-severity incidents in this session."])
+            + ["See docs/THREAT_MODEL.md for what this build does not yet cover."]
+        ) if open_incidents else [
+            "No open incidents in this session.",
+            "See docs/THREAT_MODEL.md for current detection coverage and known gaps.",
+        ],
+    }
+
+
+@app.post("/_sentra/hunt")
+async def sentra_hunt(payload: dict):
+    """Real filtering over real events -- mirrors the same heuristic the dashboard's
+    mock/replay modes use, so live mode doesn't behave differently. No LLM call, no
+    fixed canned answer regardless of query."""
+    query = payload.get("query", "")
+    q = query.lower()
+    events = list(EVENT_BUFFER)
+
+    known_labels = ["bola", "bfla", "enumeration", "scraping", "rate_abuse", "token_anomaly",
+                     "credential_abuse", "mass_assignment", "sequence_anomaly"]
+    target_label = next((l for l in known_labels if l.replace("_", " ") in q or l in q), None)
+    methods = ["get", "post", "put", "delete", "patch"]
+    target_method = next(
+        (m for m in methods if f"method {m}" in q or f"{m} requests" in q or q.startswith(m)), None
+    )
+    high_risk_only = any(w in q for w in ("threat", "attack", "anomaly", "suspicious", "block"))
+    ip_match = re.search(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", q)
+    target_ip = ip_match.group(0) if ip_match else None
+    user_match = re.search(r"\bu_\d+\b|\buser_\d+\b", q)
+    target_user = user_match.group(0) if user_match else None
+
+    reasons = []
+    if target_label:
+        reasons.append(f"tagged as {target_label.upper()}")
+    if target_method:
+        reasons.append(f"HTTP method {target_method.upper()}")
+    if high_risk_only:
+        reasons.append("risk score >= 0.50")
+    if target_ip:
+        reasons.append(f"origin IP {target_ip}")
+    if target_user:
+        reasons.append(f"user ID {target_user}")
+
+    matched = []
+    for e in events:
+        v = e.get("verdict", {})
+        if target_label and target_label.upper() not in v.get("labels", []):
+            continue
+        if target_method and e.get("method", "").lower() != target_method:
+            continue
+        if high_risk_only and v.get("risk_score", 0.0) < 0.5:
+            continue
+        if target_ip and e.get("client_ip") != target_ip:
+            continue
+        if target_user and (e.get("identity", {}).get("sub") or "").lower() != target_user.lower():
+            continue
+        matched.append(e)
+
+    criteria = ", ".join(reasons) if reasons else "no recognized security terms in the query"
+    if reasons:
+        answer = f"Searched {len(events)} event(s) for: {criteria}. Found {len(matched)} match(es)."
+    else:
+        answer = (
+            f"I couldn't find security-relevant terms in that query. Try something like "
+            f"\"show me BOLA attacks\" or \"requests from user_005\". Showing 0 of {len(events)} events."
+        )
+    return {"answer": answer, "events": matched[:10]}
+
+
 @app.get("/_sentra/policies")
 async def get_policies():
     return {"policies": policy.rules, "yaml": yaml.dump(policy.rules)}

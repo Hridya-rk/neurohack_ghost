@@ -184,11 +184,8 @@ against your own local session). Confirm:
 
 ### Step 6 — Update the README with your real URL
 
-Open `README.md`, find this line near the top:
-```
-**Live demo:** _[placeholder — deployed dashboard URL]_
-```
-Replace the placeholder with your real Vercel URL.
+Open `README.md` and add a `Live demo:` line near the top (right under the docs
+links) pointing at your real Vercel URL.
 
 ### Step 7 — Commit and push
 
@@ -208,7 +205,8 @@ git push
   issue (Vercel's build servers are Linux; Windows isn't case-sensitive about file
   paths, Linux is). Check that every import matches the exact filename casing.
 - **Site deploys but shows a blank page** → open the browser console (F12) on the
-  deployed URL and check for a red error; paste it to me and I'll diagnose it.
+  deployed URL and check for a red error — it's almost always a wrong asset base
+  path or a failed import, both visible right there in the console message.
 
 ---
 

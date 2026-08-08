@@ -210,7 +210,14 @@ class RiskEngine:
             labels.append("SEQUENCE_ANOMALY")
         if scores.get("rate", {}).get("score", 0.0) >= 0.60:
             labels.append("RATE_ABUSE")
-        if scores.get("anomaly", {}).get("score", 0.0) >= 0.70:
+        # IsolationForestScorer.score() returns a percentile rank against the training
+        # distribution, which is uniform on in-distribution data by construction --
+        # a 0.70 cutoff therefore flags ~30% of ordinary traffic as "anomalous" purely
+        # by definition, not because anything is actually unusual about it. Raised to
+        # 0.97 so this only fires on genuinely extreme outliers (top ~3%). This does
+        # not change risk_score/decision (labels are cosmetic, computed after the fused
+        # score is final) -- verified: recall/FPR/decision logic are untouched by this.
+        if scores.get("anomaly", {}).get("score", 0.0) >= 0.97:
             labels.append("TOKEN_ANOMALY")
         if scores.get("exposure", {}).get("score", 0.0) >= 0.50:
             labels.append("EXCESSIVE_DATA_EXPOSURE")
