@@ -4,6 +4,8 @@
 # dashboard in your browser. Each window shows that service's own live log.
 
 $root = $PSScriptRoot
+$pyExe = (Get-Command py -ErrorAction SilentlyContinue).Source
+if (-not $pyExe) { $pyExe = "py" }
 
 function Wait-ForHealth($url, $name) {
     Write-Host "Waiting for $name..." -NoNewline
