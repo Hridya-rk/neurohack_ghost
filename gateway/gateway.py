@@ -937,9 +937,16 @@ async def run_replay(fixtures_path: str, speed: float) -> None:
         event["ts"] = time.time()
 
         try:
+            t0 = time.perf_counter_ns()
             verdict = engine.score(event)
+            duration_ms = (time.perf_counter_ns() - t0) / 1_000_000
         except Exception:
             continue
+        # The proxy hot path records its own timing into LATENCY_BUFFER; replay has to
+        # do the same, or a deployment whose only traffic is replayed reports 0.0ms
+        # across every latency percentile -- which reads as broken, not fast.
+        LATENCY_BUFFER.append(duration_ms)
+        verdict["inference_ms"] = round(duration_ms, 3)
         event["verdict"] = verdict
         EVENT_BUFFER.append(event)
         await observe_and_broadcast(event, verdict)
@@ -979,7 +986,22 @@ async def maybe_start_autoreplay() -> None:
         print(f"[SENTRA] autoreplay fixture not found, skipping: {fixture_path}")
         return
     print(f"[SENTRA] viewer connected -- starting autoreplay of {AUTOREPLAY_FIXTURE}")
-    _autoreplay_task = asyncio.create_task(run_replay(fixture_path, AUTOREPLAY_SPEED))
+    _autoreplay_task = asyncio.create_task(_autoreplay_loop(fixture_path))
+
+
+async def _autoreplay_loop(fixture_path: str) -> None:
+    """A fixture is finite, so a single pass ends and the dashboard goes silent --
+    which to someone who has been watching for a while looks like the backend died.
+    Keep looping while anyone is connected, and stop once the last viewer leaves so an
+    idle deployment isn't burning CPU scoring events nobody is looking at. The next
+    viewer to connect starts it again."""
+    while True:
+        await run_replay(fixture_path, AUTOREPLAY_SPEED)
+        if not active_websockets:
+            print("[SENTRA] autoreplay finished, no viewers left -- stopping")
+            return
+        print("[SENTRA] autoreplay finished, viewers still connected -- looping")
+        await asyncio.sleep(2)
 
 
 @app.websocket("/_sentra/ws/live")
